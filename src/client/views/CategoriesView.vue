@@ -84,7 +84,7 @@
     </div>
 
     <div v-if="modalMode" class="modal-overlay" @click.self="closeModal">
-      <div ref="dialogRef" class="modal-content" role="dialog" aria-modal="true" aria-labelledby="manage-dialog-title" tabindex="-1">
+      <div ref="dialogRef" class="modal-content manage-modal" role="dialog" aria-modal="true" aria-labelledby="manage-dialog-title" tabindex="-1">
         <div class="modal-header">
           <h2 id="manage-dialog-title" class="modal-title">{{ modalTitle }}</h2>
           <button class="btn btn-ghost btn-icon" @click="closeModal" aria-label="关闭">
@@ -393,6 +393,10 @@ onMounted(refreshStructure);
 
 .empty-categories {
   padding: 16px 18px;
+}
+
+.manage-modal {
+  overflow: visible;
 }
 
 @media (max-width: 768px) {

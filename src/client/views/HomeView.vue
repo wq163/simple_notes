@@ -881,6 +881,10 @@ watch(isEditorOpen, (open, wasOpen) => {
     padding-right: 36px;
   }
 
+  .note-card-readonly .note-card-header {
+    padding-right: 104px;
+  }
+
   .note-more summary {
     position: absolute;
     top: 4px;

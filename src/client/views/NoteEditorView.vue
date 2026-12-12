@@ -558,5 +558,9 @@ defineExpose({ flushSave });
     overflow: hidden;
     text-overflow: ellipsis;
   }
+
+  .editor-statusbar {
+    display: none;
+  }
 }
 </style>
