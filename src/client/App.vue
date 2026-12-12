@@ -1,18 +1,43 @@
 <template>
   <div id="app-root" :class="{ 'dark-mode': isDark }">
-    <div class="toast-container" v-if="toasts.length" aria-live="polite" aria-atomic="false">
-      <div v-for="toast in toasts" :key="toast.id"
-           class="toast" :class="`toast-${toast.type}`" role="status">
-        {{ toast.message }}
+    <TransitionGroup
+      name="toast"
+      tag="div"
+      class="toast-container"
+      aria-live="polite"
+      aria-atomic="false"
+    >
+      <div
+        v-for="toast in toasts"
+        :key="toast.id"
+        class="toast"
+        :class="`toast-${toast.type}`"
+        role="status"
+      >
+        <CheckCircle2 v-if="toast.type === 'success'" class="toast-icon" :size="16" :stroke-width="1.75" aria-hidden="true" />
+        <AlertCircle v-else-if="toast.type === 'error'" class="toast-icon" :size="16" :stroke-width="1.75" aria-hidden="true" />
+        <Info v-else class="toast-icon" :size="16" :stroke-width="1.75" aria-hidden="true" />
+        <span>{{ toast.message }}</span>
       </div>
-    </div>
+    </TransitionGroup>
+
     <router-view />
+
+    <ConfirmDialog
+      :open="confirmState.open"
+      :options="confirmState.options"
+      @confirm="resolveConfirm(true)"
+      @cancel="resolveConfirm(false)"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, provide, onMounted, computed } from 'vue';
+import { ref, reactive, provide, onMounted, computed } from 'vue';
+import { AlertCircle, CheckCircle2, Info } from '@lucide/vue';
 import { useSettingsStore } from '@/stores/settings';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
+import type { ConfirmFn, ConfirmOptions } from '@/composables/useConfirm';
 
 const settingsStore = useSettingsStore();
 const isDark = computed(() => settingsStore.theme === 'dark');
@@ -34,7 +59,40 @@ function showToast(message: string, type: 'success' | 'error' | 'info' = 'info')
   }, 3000);
 }
 
+const confirmState = reactive<{
+  open: boolean;
+  options: ConfirmOptions;
+}>({
+  open: false,
+  options: {
+    title: '',
+    message: '',
+  },
+});
+
+let confirmResolver: ((result: boolean) => void) | null = null;
+
+const confirmAction: ConfirmFn = (options) => {
+  if (confirmResolver) {
+    confirmResolver(false);
+    confirmResolver = null;
+  }
+  confirmState.options = options;
+  confirmState.open = true;
+  return new Promise<boolean>((resolve) => {
+    confirmResolver = resolve;
+  });
+};
+
+function resolveConfirm(result: boolean) {
+  confirmState.open = false;
+  const resolver = confirmResolver;
+  confirmResolver = null;
+  resolver?.(result);
+}
+
 provide('showToast', showToast);
+provide('confirmAction', confirmAction);
 
 onMounted(() => {
   settingsStore.applyTheme();
