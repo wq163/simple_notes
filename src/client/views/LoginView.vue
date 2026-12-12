@@ -117,8 +117,9 @@ async function handleLogin() {
 .login-page {
   position: relative;
   height: 100%;
+  overflow-y: auto;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   background-color: var(--color-bg-primary);
   background-image: radial-gradient(ellipse 70% 45% at 50% 0%, var(--color-accent-light), transparent);
@@ -129,11 +130,13 @@ async function handleLogin() {
   position: fixed;
   top: 16px;
   right: 16px;
+  z-index: 2;
 }
 
 .login-container {
   width: 100%;
   max-width: 396px;
+  margin: auto;
 }
 
 .login-card {

@@ -19,54 +19,52 @@
       <ChevronDown class="custom-select-chevron" :size="15" :stroke-width="1.75" aria-hidden="true" />
     </button>
 
-    <div
-      v-if="open"
-      ref="menuRef"
-      class="custom-select-menu"
-      role="listbox"
-      :aria-label="ariaLabel"
-      tabindex="-1"
-      @keydown="onMenuKeydown"
-    >
-      <button
-        v-for="(option, index) in options"
-        :key="option.value"
-        type="button"
-        class="custom-select-option"
-        :class="{
-          selected: option.value === modelValue,
-          highlighted: index === highlightedIndex,
-        }"
-        role="option"
-        :aria-selected="option.value === modelValue"
-        @mouseenter="highlightedIndex = index"
-        @click="select(option.value)"
+    <Teleport to="body">
+      <div
+        v-if="open"
+        ref="menuRef"
+        class="custom-select-menu"
+        :style="menuStyle"
+        role="listbox"
+        :aria-label="ariaLabel"
+        tabindex="-1"
+        @keydown="onMenuKeydown"
       >
-        <span class="option-text">
-          <span v-if="option.prefix" class="option-prefix">{{ option.prefix }}</span>
-          <span class="option-label">{{ option.label }}</span>
-        </span>
-        <Check
-          v-if="option.value === modelValue"
-          class="option-check"
-          :size="15"
-          :stroke-width="2"
-          aria-hidden="true"
-        />
-      </button>
-    </div>
+        <button
+          v-for="(option, index) in options"
+          :key="option.value"
+          type="button"
+          class="custom-select-option"
+          :class="{
+            selected: option.value === modelValue,
+            highlighted: index === highlightedIndex,
+          }"
+          role="option"
+          :aria-selected="option.value === modelValue"
+          @mouseenter="highlightedIndex = index"
+          @click="select(option.value)"
+        >
+          <span class="option-text">
+            <span v-if="option.prefix" class="option-prefix">{{ option.prefix }}</span>
+            <span class="option-label">{{ option.label }}</span>
+          </span>
+          <Check
+            v-if="option.value === modelValue"
+            class="option-check"
+            :size="15"
+            :stroke-width="2"
+            aria-hidden="true"
+          />
+        </button>
+      </div>
+    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, type CSSProperties } from 'vue';
 import { Check, ChevronDown } from '@lucide/vue';
-
-export interface SelectOption {
-  value: string;
-  label: string;
-  prefix?: string;
-}
+import type { SelectOption } from '@/types/ui';
 
 const props = withDefaults(defineProps<{
   modelValue: string;
@@ -94,17 +92,68 @@ const triggerRef = ref<HTMLButtonElement | null>(null);
 const menuRef = ref<HTMLElement | null>(null);
 const open = ref(false);
 const highlightedIndex = ref(0);
+const menuStyle = ref<CSSProperties>({});
 
 const selectedOption = computed(() =>
   props.options.find(option => option.value === props.modelValue) || null,
 );
 
+function updateMenuPosition() {
+  const trigger = triggerRef.value;
+  if (!trigger) return;
+
+  const rect = trigger.getBoundingClientRect();
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.innerHeight;
+  const margin = 12;
+  const gap = 6;
+  const maxMenuHeight = 260;
+
+  const desiredWidth = props.fullWidth
+    ? rect.width
+    : Math.min(320, Math.max(rect.width, 200));
+  const width = Math.min(desiredWidth, viewportWidth - margin * 2);
+  const left = Math.min(
+    Math.max(margin, rect.left),
+    Math.max(margin, viewportWidth - width - margin),
+  );
+
+  const spaceBelow = viewportHeight - rect.bottom - margin - gap;
+  const spaceAbove = rect.top - margin - gap;
+  const estimatedHeight = Math.min(maxMenuHeight, props.options.length * 40 + 12);
+  const openUpward = spaceBelow < estimatedHeight && spaceAbove > spaceBelow;
+
+  const style: CSSProperties = {
+    position: 'fixed',
+    left: `${left}px`,
+    width: `${width}px`,
+    maxHeight: `${Math.max(120, Math.min(maxMenuHeight, openUpward ? spaceAbove : spaceBelow))}px`,
+  };
+
+  if (openUpward) {
+    style.bottom = `${viewportHeight - rect.top + gap}px`;
+  } else {
+    style.top = `${rect.bottom + gap}px`;
+  }
+
+  menuStyle.value = style;
+}
+
+function scrollHighlightedIntoView() {
+  void nextTick(() => {
+    const items = menuRef.value?.querySelectorAll<HTMLElement>('.custom-select-option');
+    items?.[highlightedIndex.value]?.scrollIntoView({ block: 'nearest' });
+  });
+}
+
 function openMenu() {
   if (props.disabled || !props.options.length) return;
   const currentIdx = props.options.findIndex(option => option.value === props.modelValue);
   highlightedIndex.value = currentIdx >= 0 ? currentIdx : 0;
+  updateMenuPosition();
   open.value = true;
   void nextTick(() => {
+    updateMenuPosition();
     menuRef.value?.focus();
     const activeEl = menuRef.value?.querySelector<HTMLElement>('.custom-select-option.selected');
     activeEl?.scrollIntoView({ block: 'nearest' });
@@ -144,11 +193,13 @@ function onMenuKeydown(event: KeyboardEvent) {
   if (event.key === 'ArrowDown') {
     event.preventDefault();
     highlightedIndex.value = (highlightedIndex.value + 1) % props.options.length;
+    scrollHighlightedIntoView();
     return;
   }
   if (event.key === 'ArrowUp') {
     event.preventDefault();
     highlightedIndex.value = (highlightedIndex.value - 1 + props.options.length) % props.options.length;
+    scrollHighlightedIntoView();
     return;
   }
   if (event.key === 'Enter' || event.key === ' ') {
@@ -158,18 +209,36 @@ function onMenuKeydown(event: KeyboardEvent) {
     return;
   }
   if (event.key === 'Tab') {
-    closeMenu();
+    closeMenu(true);
   }
 }
 
 function handleOutsidePointerDown(event: PointerEvent) {
-  if (!rootRef.value?.contains(event.target as Node)) {
+  const target = event.target as Node | null;
+  if (!rootRef.value?.contains(target) && !menuRef.value?.contains(target)) {
     closeMenu();
   }
 }
 
-onMounted(() => document.addEventListener('pointerdown', handleOutsidePointerDown));
-onBeforeUnmount(() => document.removeEventListener('pointerdown', handleOutsidePointerDown));
+function handleViewportChange(event?: Event) {
+  if (!open.value) return;
+  if (event?.type === 'scroll' && menuRef.value?.contains(event.target as Node | null)) {
+    return;
+  }
+  updateMenuPosition();
+}
+
+onMounted(() => {
+  document.addEventListener('pointerdown', handleOutsidePointerDown);
+  window.addEventListener('resize', handleViewportChange);
+  window.addEventListener('scroll', handleViewportChange, true);
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', handleOutsidePointerDown);
+  window.removeEventListener('resize', handleViewportChange);
+  window.removeEventListener('scroll', handleViewportChange, true);
+});
 </script>
 
 <style scoped>
@@ -275,19 +344,13 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', handleOutsideP
 }
 
 .custom-select-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  min-width: max(100%, 200px);
-  max-width: min(320px, calc(100vw - 32px));
-  max-height: 260px;
   overflow-y: auto;
   padding: 4px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg-secondary);
   box-shadow: 0 12px 32px var(--color-shadow-lg);
-  z-index: 40;
+  z-index: 1200;
   outline: none;
   animation: fadeIn 0.12s ease;
 }

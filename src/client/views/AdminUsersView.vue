@@ -171,6 +171,7 @@ onMounted(fetchUsers);
   align-items: center;
   gap: 12px;
   min-width: 0;
+  flex: 1;
 }
 
 .user-avatar-sm {
@@ -194,6 +195,7 @@ onMounted(fetchUsers);
 .item-name-line {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -201,12 +203,14 @@ onMounted(fetchUsers);
   font-size: var(--font-size-sm);
   font-weight: 500;
   color: var(--color-text-primary);
+  overflow-wrap: anywhere;
 }
 
 .item-sub {
   margin-top: 2px;
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
+  overflow-wrap: anywhere;
 }
 
 .item-badge {
@@ -216,11 +220,24 @@ onMounted(fetchUsers);
   color: var(--color-accent);
   padding: 2px 8px;
   border-radius: var(--radius-full);
+  white-space: nowrap;
 }
 
 .item-actions {
   display: flex;
   gap: 6px;
   flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .item-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .item-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
 }
 </style>

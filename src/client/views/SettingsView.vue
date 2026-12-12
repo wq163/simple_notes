@@ -483,6 +483,7 @@ async function runBackup() {
 
 .form-group-half {
   flex: 1;
+  min-width: 0;
 }
 
 .s3-modal-footer {
@@ -522,6 +523,13 @@ async function runBackup() {
 
   .modal-footer-right {
     justify-content: flex-end;
+  }
+}
+
+@media (max-width: 480px) {
+  .form-row {
+    flex-direction: column;
+    gap: 0;
   }
 }
 </style>

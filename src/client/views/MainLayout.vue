@@ -196,11 +196,11 @@
       </div>
     </main>
 
-    <!-- FAB for mobile -->
+    <!-- FAB for mobile (only shown in note workspace list) -->
     <button
       ref="fabRef"
       type="button"
-      v-show="!isMobileEditing"
+      v-show="isNotesWorkspace && !isMobileEditing"
       class="fab mobile-only"
       :class="{ 'fab-dragging': fabDragging }"
       :style="fabStyle"
@@ -657,6 +657,12 @@ onBeforeUnmount(() => {
   removeFabDragListeners();
 });
 
+watch(isMobileEditing, (editing) => {
+  if (editing && mobileSearchOpen.value) {
+    toggleMobileSearch(false);
+  }
+});
+
 watch(
   () => route.fullPath,
   (_path, previousPath) => {
@@ -698,10 +704,11 @@ watch(
   flex-direction: column;
   transition: transform var(--transition-slow), margin-left var(--transition-slow);
   z-index: 200;
-  overflow-y: auto;
+  overflow: hidden;
 }
 
 .sidebar-header {
+  flex-shrink: 0;
   height: var(--topbar-height);
   min-height: var(--topbar-height);
   padding: 0 var(--spacing-md);
@@ -737,6 +744,7 @@ watch(
 
 .sidebar-nav {
   flex: 1;
+  min-height: 0;
   padding: 12px 10px;
   overflow-y: auto;
 }
@@ -978,7 +986,9 @@ watch(
 
 /* Sidebar Footer */
 .sidebar-footer {
+  flex-shrink: 0;
   padding: 10px 12px;
+  padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--color-border-light);
   display: flex;
   align-items: center;
@@ -1046,6 +1056,7 @@ watch(
 }
 
 .top-bar {
+  flex-shrink: 0;
   height: var(--topbar-height);
   min-height: var(--topbar-height);
   display: flex;
@@ -1091,6 +1102,7 @@ watch(
 
 .content-area {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: var(--spacing-lg);
 }
@@ -1147,6 +1159,7 @@ watch(
 
   .content-area {
     padding: var(--spacing-md);
+    padding-bottom: calc(var(--spacing-lg) + env(safe-area-inset-bottom, 0px));
     background: var(--color-bg-primary);
     display: flex;
     flex-direction: column;
@@ -1190,6 +1203,7 @@ watch(
   }
 
   .mobile-search-bar {
+    flex-shrink: 0;
     padding: 8px 12px 10px;
     background: var(--color-bg-secondary);
     border-bottom: 1px solid var(--color-border-light);

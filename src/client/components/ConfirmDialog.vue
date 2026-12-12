@@ -12,7 +12,7 @@
       >
         <div class="confirm-body">
           <div class="confirm-icon" :class="{ danger: options.danger }">
-            <AlertTriangle v-if="options.danger" :size="20" :stroke-width="1.75" aria-hidden="true" />
+            <TriangleAlert v-if="options.danger" :size="20" :stroke-width="1.75" aria-hidden="true" />
             <Info v-else :size="20" :stroke-width="1.75" aria-hidden="true" />
           </div>
           <div class="confirm-text">
@@ -40,7 +40,7 @@
 
 <script setup lang="ts">
 import { toRef } from 'vue';
-import { AlertTriangle, Info } from '@lucide/vue';
+import { Info, TriangleAlert } from '@lucide/vue';
 import { useModalFocus } from '@/composables/useModalFocus';
 import type { ConfirmOptions } from '@/composables/useConfirm';
 

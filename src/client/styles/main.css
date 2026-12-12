@@ -4,6 +4,8 @@
 
 /* CSS Variables / Design Tokens */
 :root {
+  color-scheme: light;
+
   /* Light theme (default) */
   --color-bg-primary: #f4f6f5;
   --color-bg-secondary: #ffffff;
@@ -81,6 +83,8 @@
 
 /* Dark theme */
 [data-theme="dark"] {
+  color-scheme: dark;
+
   --color-bg-primary: #131719;
   --color-bg-secondary: #1a2023;
   --color-bg-sidebar: #161b1e;
@@ -554,6 +558,12 @@ a {
   outline: none;
   transition: border-color var(--transition-fast), background-color var(--transition-fast),
     box-shadow var(--transition-fast);
+}
+
+.search-bar input[type="search"]::-webkit-search-cancel-button,
+.search-bar input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .search-bar input:hover:not(:focus) {

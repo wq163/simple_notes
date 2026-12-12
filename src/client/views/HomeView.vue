@@ -881,8 +881,19 @@ watch(isEditorOpen, (open, wasOpen) => {
     padding-right: 36px;
   }
 
+  .note-card-readonly {
+    padding-bottom: 6px;
+  }
+
   .note-card-readonly .note-card-header {
-    padding-right: 104px;
+    padding-right: 0;
+  }
+
+  .note-actions.trash-actions {
+    position: static;
+    justify-content: flex-end;
+    padding: 2px 10px 8px;
+    gap: 6px;
   }
 
   .note-more summary {

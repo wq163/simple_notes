@@ -46,10 +46,14 @@
     <!-- Desktop Micro Status Bar -->
     <footer v-if="editorReady" class="editor-statusbar desktop-only" aria-label="文档信息">
       <span class="statusbar-item tabular-nums">{{ noteStats.chars }} 字</span>
-      <span class="statusbar-dot" aria-hidden="true">·</span>
-      <span class="statusbar-item tabular-nums">预计阅读 {{ noteStats.minutes }} 分钟</span>
-      <span v-if="noteStats.lines > 0" class="statusbar-dot" aria-hidden="true">·</span>
-      <span v-if="noteStats.lines > 0" class="statusbar-item tabular-nums">{{ noteStats.lines }} 行</span>
+      <template v-if="noteStats.chars > 0">
+        <span class="statusbar-dot" aria-hidden="true">·</span>
+        <span class="statusbar-item tabular-nums">预计阅读 {{ noteStats.minutes }} 分钟</span>
+      </template>
+      <template v-if="noteStats.lines > 0">
+        <span class="statusbar-dot" aria-hidden="true">·</span>
+        <span class="statusbar-item tabular-nums">{{ noteStats.lines }} 行</span>
+      </template>
       <span class="statusbar-shortcut">Ctrl + S 保存</span>
     </footer>
   </div>
@@ -61,7 +65,8 @@ import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vu
 import { AlertCircle, ArrowLeft, CheckCircle2, LoaderCircle, Save } from '@lucide/vue';
 import { useNotesStore } from '@/stores/notes';
 import MilkdownWrapper from '@/components/MilkdownWrapper.vue';
-import CustomSelect, { type SelectOption } from '@/components/CustomSelect.vue';
+import CustomSelect from '@/components/CustomSelect.vue';
+import type { SelectOption } from '@/types/ui';
 import api from '@/api';
 
 const route = useRoute();
@@ -126,7 +131,7 @@ const noteStats = computed(() => {
     .split(/\s+/)
     .filter(Boolean).length;
   const chars = cjkCount + nonCjkWords;
-  const minutes = Math.max(1, Math.ceil(chars / 350));
+  const minutes = chars > 0 ? Math.max(1, Math.ceil(chars / 350)) : 0;
   const lines = raw.trim() ? raw.split('\n').filter(line => line.trim()).length : 0;
   return { chars, minutes, lines };
 });
@@ -475,6 +480,10 @@ defineExpose({ flushSave });
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+.editor-view .loading-spinner {
+  flex: 1;
 }
 
 .editor-statusbar {

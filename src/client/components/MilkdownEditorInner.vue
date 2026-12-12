@@ -583,8 +583,8 @@ defineExpose({ getMarkdown });
   background: var(--color-bg-secondary);
 }
 
-/* Complete Milkdown Crepe theme alignment (Light & Dark) */
-.milkdown {
+/* Complete Milkdown Crepe theme alignment (higher specificity than frame.css) */
+.custom-editor-wrapper .milkdown {
   --crepe-color-background: var(--color-bg-secondary);
   --crepe-color-on-background: var(--color-text-primary);
   --crepe-color-surface: var(--color-bg-primary);
@@ -602,23 +602,29 @@ defineExpose({ getMarkdown });
   --crepe-color-hover: var(--color-bg-hover);
   --crepe-color-selected: var(--color-accent-light);
   --crepe-color-inline-area: var(--color-bg-input);
+  --crepe-shadow-1: 0 2px 8px var(--color-shadow);
+  --crepe-shadow-2: 0 8px 24px var(--color-shadow-lg);
   --crepe-font-default: var(--font-family);
   --crepe-font-title: var(--font-family);
   --crepe-font-code: var(--font-mono);
 }
 
-.milkdown .editor {
+[data-theme="dark"] .custom-editor-wrapper .milkdown {
+  --crepe-color-selected: rgba(116, 194, 196, 0.22);
+}
+
+.custom-editor-wrapper .milkdown .editor {
   min-height: 100%;
   font-family: var(--font-family);
   color: var(--color-text-primary);
   line-height: 1.8;
 }
 
-.milkdown .editor:focus {
+.custom-editor-wrapper .milkdown .editor:focus {
   outline: none;
 }
 
-.milkdown .ProseMirror {
+.custom-editor-wrapper .milkdown .ProseMirror {
   max-width: 740px;
   margin: 0 auto;
   min-height: 360px;
@@ -628,11 +634,16 @@ defineExpose({ getMarkdown });
   line-height: 1.8;
 }
 
-.milkdown .ProseMirror:focus {
+.custom-editor-wrapper .milkdown .ProseMirror:focus {
   outline: none;
 }
 
-.milkdown .ProseMirror h1 {
+.custom-editor-wrapper .milkdown .ProseMirror [data-placeholder]::before,
+.custom-editor-wrapper .milkdown .ProseMirror .crepe-placeholder::before {
+  color: var(--color-text-muted);
+}
+
+.custom-editor-wrapper .milkdown .ProseMirror h1 {
   font-size: 1.75rem;
   font-weight: 700;
   line-height: 1.3;
@@ -642,7 +653,7 @@ defineExpose({ getMarkdown });
   color: var(--color-text-primary);
 }
 
-.milkdown .ProseMirror h2 {
+.custom-editor-wrapper .milkdown .ProseMirror h2 {
   font-size: 1.35rem;
   font-weight: 650;
   line-height: 1.38;
@@ -652,7 +663,7 @@ defineExpose({ getMarkdown });
   color: var(--color-text-primary);
 }
 
-.milkdown .ProseMirror h3 {
+.custom-editor-wrapper .milkdown .ProseMirror h3 {
   font-size: 1.125rem;
   font-weight: 600;
   line-height: 1.45;
@@ -661,11 +672,11 @@ defineExpose({ getMarkdown });
   color: var(--color-text-primary);
 }
 
-.milkdown .ProseMirror p {
+.custom-editor-wrapper .milkdown .ProseMirror p {
   margin-bottom: 0.85em;
 }
 
-.milkdown .ProseMirror blockquote {
+.custom-editor-wrapper .milkdown .ProseMirror blockquote {
   margin: 1em 0;
   padding: 0.35em 0 0.35em 1em;
   border-left: 3px solid var(--color-accent);
@@ -673,11 +684,11 @@ defineExpose({ getMarkdown });
   background: transparent;
 }
 
-.milkdown .ProseMirror blockquote::before {
-  background: var(--color-accent);
+.custom-editor-wrapper .milkdown .ProseMirror blockquote::before {
+  display: none;
 }
 
-.milkdown .ProseMirror code {
+.custom-editor-wrapper .milkdown .ProseMirror code {
   font-family: var(--font-mono);
   font-size: 0.875em;
   padding: 2px 6px;
@@ -686,7 +697,7 @@ defineExpose({ getMarkdown });
   color: var(--color-accent);
 }
 
-.milkdown .ProseMirror pre {
+.custom-editor-wrapper .milkdown .ProseMirror pre {
   margin: 1em 0;
   padding: 14px 16px;
   border-radius: var(--radius-sm);
@@ -695,31 +706,31 @@ defineExpose({ getMarkdown });
   overflow-x: auto;
 }
 
-.milkdown .ProseMirror pre code {
+.custom-editor-wrapper .milkdown .ProseMirror pre code {
   padding: 0;
   background: transparent;
   color: var(--color-text-primary);
 }
 
-.milkdown .ProseMirror img {
+.custom-editor-wrapper .milkdown .ProseMirror img {
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border-light);
   max-width: 100%;
 }
 
-.milkdown .ProseMirror hr {
+.custom-editor-wrapper .milkdown .ProseMirror hr {
   border: none;
   border-top: 1px solid var(--color-border-light);
   margin: 1.5em 0;
 }
 
-.milkdown .ProseMirror a {
+.custom-editor-wrapper .milkdown .ProseMirror a {
   color: var(--color-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.milkdown .ProseMirror input[type="checkbox"] {
+.custom-editor-wrapper .milkdown .ProseMirror input[type="checkbox"] {
   accent-color: var(--color-accent);
 }
 
@@ -740,17 +751,17 @@ defineExpose({ getMarkdown });
 }
 
 @media (max-width: 768px) {
-  .milkdown .ProseMirror {
+  .custom-editor-wrapper .milkdown .ProseMirror {
     max-width: none;
     padding: 18px 18px 48px;
   }
 
-  .milkdown .ProseMirror h1 {
+  .custom-editor-wrapper .milkdown .ProseMirror h1 {
     font-size: 1.625rem;
     line-height: 1.3;
   }
 
-  .milkdown .ProseMirror h2 {
+  .custom-editor-wrapper .milkdown .ProseMirror h2 {
     font-size: 1.3rem;
     line-height: 1.4;
   }
