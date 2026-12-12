@@ -3,7 +3,7 @@ import { Milkdown, useEditor } from '@milkdown/vue';
 import { Crepe, CrepeFeature } from '@milkdown/crepe';
 import { commandsCtx, editorViewCtx } from '@milkdown/core';
 import { callCommand, insert, $prose } from '@milkdown/utils';
-import { Plugin, PluginKey } from '@milkdown/prose/state';
+import { Plugin, PluginKey, type EditorState } from '@milkdown/prose/state';
 import { wrapInList } from '@milkdown/prose/schema-list';
 import {
   toggleStrongCommand,
@@ -11,7 +11,7 @@ import {
   wrapInHeadingCommand,
   bulletListSchema,
   orderedListSchema,
-  liftListItemCommand
+  liftListItemCommand,
 } from '@milkdown/preset-commonmark';
 import { toggleStrikethroughCommand } from '@milkdown/preset-gfm';
 import {
@@ -31,8 +31,20 @@ import {
 import '@milkdown/crepe/theme/common/style.css';
 import '@milkdown/crepe/theme/frame.css';
 
-import { shallowRef, ref } from 'vue';
+import { reactive, ref, shallowRef } from 'vue';
+
 const showFolded = ref(false);
+
+const activeFormats = reactive({
+  bold: false,
+  italic: false,
+  strike: false,
+  bullet: false,
+  ordered: false,
+  task: false,
+  h2: false,
+  h3: false,
+});
 
 const props = defineProps<{
   defaultValue: string;
@@ -45,11 +57,63 @@ const crepeRef = shallowRef<Crepe>();
 let lastReportedMarkdown: string | null = null;
 let userInteracted = false;
 
-const { get } = useEditor((root) => {
+function hasMarkActive(state: EditorState, markNames: string[]): boolean {
+  const { from, to, empty, $from } = state.selection;
+  if (empty) {
+    const marks = state.storedMarks || $from.marks();
+    return marks.some(mark => markNames.includes(mark.type.name));
+  }
+  for (const name of markNames) {
+    const markType = state.schema.marks[name];
+    if (markType && state.doc.rangeHasMark(from, to, markType)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function updateActiveFormats(state: EditorState) {
+  activeFormats.bold = hasMarkActive(state, ['strong']);
+  activeFormats.italic = hasMarkActive(state, ['emphasis']);
+  activeFormats.strike = hasMarkActive(state, ['strike_through', 'strikethrough']);
+
+  let headingLevel = 0;
+  let listType: 'bullet' | 'ordered' | 'task' | null = null;
+  const { $from } = state.selection;
+
+  for (let d = $from.depth; d > 0; d--) {
+    const node = $from.node(d);
+    if (!headingLevel && node.type.name === 'heading') {
+      headingLevel = Number(node.attrs.level || 0);
+    }
+    if (!listType) {
+      if (node.type.name === 'bullet_list') {
+        let isTask = false;
+        for (let c = $from.depth; c > d; c--) {
+          const child = $from.node(c);
+          if (child.type.name === 'list_item' && child.attrs.checked != null) {
+            isTask = true;
+            break;
+          }
+        }
+        listType = isTask ? 'task' : 'bullet';
+      } else if (node.type.name === 'ordered_list') {
+        listType = 'ordered';
+      }
+    }
+  }
+
+  activeFormats.h2 = headingLevel === 2;
+  activeFormats.h3 = headingLevel === 3;
+  activeFormats.bullet = listType === 'bullet';
+  activeFormats.ordered = listType === 'ordered';
+  activeFormats.task = listType === 'task';
+}
+
+useEditor((root) => {
   const crepe = new Crepe({
     root,
     defaultValue: props.defaultValue,
-    // Disable features the user doesn't need
     features: {
       [CrepeFeature.CodeMirror]: false,
       [CrepeFeature.Table]: false,
@@ -91,7 +155,7 @@ const { get } = useEditor((root) => {
     });
   });
 
-  // Register clipboard paste handler for images
+  // Register clipboard paste handler & interaction guard
   const pasteUploadPlugin = $prose(() => new Plugin({
     key: new PluginKey('clipboard-image-paste'),
     props: {
@@ -109,12 +173,11 @@ const { get } = useEditor((root) => {
           return false;
         },
       },
-      handlePaste(view, event) {
+      handlePaste(_view, event) {
         userInteracted = true;
         const clipboardData = event.clipboardData;
         if (!clipboardData) return false;
 
-        // Check for image files in clipboard
         const items = Array.from(clipboardData.items);
         const imageItem = items.find(item => item.type.startsWith('image/'));
         if (!imageItem) return false;
@@ -122,10 +185,8 @@ const { get } = useEditor((root) => {
         const file = imageItem.getAsFile();
         if (!file) return false;
 
-        // Prevent default paste behavior for images
         event.preventDefault();
 
-        // Upload and insert asynchronously
         (async () => {
           try {
             if (props.fileUpload) {
@@ -145,16 +206,29 @@ const { get } = useEditor((root) => {
     },
   }));
 
+  // Track active formatting state for toolbar highlight
+  const activeFormatPlugin = $prose(() => new Plugin({
+    key: new PluginKey('toolbar-active-state'),
+    view(editorView) {
+      updateActiveFormats(editorView.state);
+      return {
+        update(view) {
+          updateActiveFormats(view.state);
+        },
+      };
+    },
+  }));
+
   crepe.editor.use(pasteUploadPlugin);
+  crepe.editor.use(activeFormatPlugin);
 
   crepeRef.value = crepe;
   return crepe;
 });
 
 function execCommand(command: any, payload?: any) {
-  let editorObj = crepeRef.value as any;
+  const editorObj = crepeRef.value as any;
   if (!editorObj) return;
-  // If useEditor unwrapped it, it might not have .editor
   const actionRunner = editorObj.action ? editorObj : editorObj.editor;
   if (actionRunner && actionRunner.action) {
     userInteracted = true;
@@ -163,7 +237,7 @@ function execCommand(command: any, payload?: any) {
 }
 
 function toggleList(type: 'bullet' | 'ordered' | 'task') {
-  let editorObj = crepeRef.value as any;
+  const editorObj = crepeRef.value as any;
   if (!editorObj) return;
   const actionRunner = editorObj.action ? editorObj : editorObj.editor;
   if (actionRunner && actionRunner.action) {
@@ -174,12 +248,10 @@ function toggleList(type: 'bullet' | 'ordered' | 'task') {
       const { state } = view;
       const { $from } = state.selection;
 
-      // Detect current list type
       let currentType: 'bullet' | 'ordered' | 'task' | null = null;
       for (let d = $from.depth; d > 0; d--) {
         const node = $from.node(d);
         if (node.type.name === 'bullet_list') {
-          // Check if it's a task list (child list_item has 'checked' attr)
           let isTask = false;
           for (let c = $from.depth; c > d; c--) {
             const childNode = $from.node(c);
@@ -196,15 +268,13 @@ function toggleList(type: 'bullet' | 'ordered' | 'task') {
         }
       }
 
-      // If we are already in the target list type, we just unwrap (lift) it.
       if (currentType === type) {
         commands.call(liftListItemCommand.key);
       } else {
-        // If we are in a DIFFERENT list type, we must unwrap it first.
         if (currentType !== null) {
           commands.call(liftListItemCommand.key);
         }
-        
+
         const listType = type === 'ordered'
           ? orderedListSchema.type(ctx)
           : bulletListSchema.type(ctx);
@@ -215,7 +285,7 @@ function toggleList(type: 'bullet' | 'ordered' | 'task') {
           const transaction = nextState.tr;
           const { from, to } = nextState.selection;
 
-          nextState.doc.descendants((node, pos) => {
+          nextState.doc.descendants((node: any, pos: number) => {
             const overlapsSelection = pos < to && pos + node.nodeSize > from;
             if (node.type.name === 'list_item' && overlapsSelection) {
               transaction.setNodeMarkup(pos, undefined, {
@@ -247,7 +317,7 @@ function triggerFilePick() {
 }
 
 function insertMarkdown(md: string) {
-  let editorObj = crepeRef.value as any;
+  const editorObj = crepeRef.value as any;
   if (!editorObj) return;
   const actionRunner = editorObj.action ? editorObj : editorObj.editor;
   if (actionRunner && actionRunner.action) {
@@ -260,7 +330,7 @@ async function onImageFilePicked(event: Event) {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0];
   if (!file) return;
-  input.value = ''; // reset
+  input.value = '';
 
   if (props.fileUpload) {
     try {
@@ -279,7 +349,7 @@ async function onFilePicked(event: Event) {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0];
   if (!file) return;
-  input.value = ''; // reset
+  input.value = '';
 
   if (props.fileUpload) {
     try {
@@ -304,42 +374,137 @@ defineExpose({ getMarkdown });
   <div class="custom-editor-wrapper">
     <!-- Static Toolbar -->
     <div class="editor-toolbar" role="toolbar" aria-label="编辑工具栏">
-      <button type="button" class="toolbar-btn toolbar-bold" @mousedown.prevent="execCommand(toggleStrongCommand.key)" @keydown.enter.space.prevent="execCommand(toggleStrongCommand.key)" title="加粗 (Ctrl+B)" aria-label="加粗">
-        <Bold :size="18" aria-hidden="true" />
+      <button
+        type="button"
+        class="toolbar-btn toolbar-bold"
+        :class="{ active: activeFormats.bold }"
+        :aria-pressed="activeFormats.bold"
+        @mousedown.prevent="execCommand(toggleStrongCommand.key)"
+        @keydown.enter.space.prevent="execCommand(toggleStrongCommand.key)"
+        title="加粗 (Ctrl+B)"
+        aria-label="加粗"
+      >
+        <Bold :size="16" :stroke-width="1.9" aria-hidden="true" />
       </button>
       <div class="toolbar-divider"></div>
-      <button type="button" class="toolbar-btn" @mousedown.prevent="toggleList('bullet')" @keydown.enter.space.prevent="toggleList('bullet')" title="无序列表" aria-label="无序列表">
-        <List :size="18" aria-hidden="true" />
+      <button
+        type="button"
+        class="toolbar-btn"
+        :class="{ active: activeFormats.bullet }"
+        :aria-pressed="activeFormats.bullet"
+        @mousedown.prevent="toggleList('bullet')"
+        @keydown.enter.space.prevent="toggleList('bullet')"
+        title="无序列表"
+        aria-label="无序列表"
+      >
+        <List :size="16" :stroke-width="1.75" aria-hidden="true" />
       </button>
-      <button type="button" class="toolbar-btn" @mousedown.prevent="toggleList('ordered')" @keydown.enter.space.prevent="toggleList('ordered')" title="有序列表" aria-label="有序列表">
-        <ListOrdered :size="18" aria-hidden="true" />
+      <button
+        type="button"
+        class="toolbar-btn"
+        :class="{ active: activeFormats.ordered }"
+        :aria-pressed="activeFormats.ordered"
+        @mousedown.prevent="toggleList('ordered')"
+        @keydown.enter.space.prevent="toggleList('ordered')"
+        title="有序列表"
+        aria-label="有序列表"
+      >
+        <ListOrdered :size="16" :stroke-width="1.75" aria-hidden="true" />
       </button>
-      <button type="button" class="toolbar-btn" @mousedown.prevent="toggleList('task')" @keydown.enter.space.prevent="toggleList('task')" title="待办清单" aria-label="待办清单">
-        <ListChecks :size="18" aria-hidden="true" />
+      <button
+        type="button"
+        class="toolbar-btn"
+        :class="{ active: activeFormats.task }"
+        :aria-pressed="activeFormats.task"
+        @mousedown.prevent="toggleList('task')"
+        @keydown.enter.space.prevent="toggleList('task')"
+        title="待办清单"
+        aria-label="待办清单"
+      >
+        <ListChecks :size="16" :stroke-width="1.75" aria-hidden="true" />
       </button>
       <div class="toolbar-divider"></div>
-      <button type="button" class="toolbar-btn" @mousedown.prevent="triggerImagePick()" @keydown.enter.space.prevent="triggerImagePick()" title="插入图片" aria-label="插入图片">
-        <ImagePlus :size="18" aria-hidden="true" />
+      <button
+        type="button"
+        class="toolbar-btn"
+        @mousedown.prevent="triggerImagePick()"
+        @keydown.enter.space.prevent="triggerImagePick()"
+        title="插入图片"
+        aria-label="插入图片"
+      >
+        <ImagePlus :size="16" :stroke-width="1.75" aria-hidden="true" />
       </button>
-      <button type="button" class="toolbar-btn mobile-more-btn" @mousedown.prevent="showFolded = !showFolded" @keydown.enter.space.prevent="showFolded = !showFolded" title="更多选项" aria-label="更多选项" :aria-expanded="showFolded">
-        <Ellipsis :size="20" aria-hidden="true" />
+      <button
+        type="button"
+        class="toolbar-btn mobile-more-btn"
+        :class="{ active: showFolded }"
+        @mousedown.prevent="showFolded = !showFolded"
+        @keydown.enter.space.prevent="showFolded = !showFolded"
+        title="更多选项"
+        aria-label="更多选项"
+        :aria-expanded="showFolded"
+      >
+        <Ellipsis :size="18" :stroke-width="1.75" aria-hidden="true" />
       </button>
       <div class="toolbar-more" :class="{ 'is-open': showFolded }">
-        <button type="button" class="toolbar-btn toolbar-strikethrough" @mousedown.prevent="execCommand(toggleStrikethroughCommand.key)" @keydown.enter.space.prevent="execCommand(toggleStrikethroughCommand.key)" title="删除线" aria-label="删除线">
-          <Strikethrough :size="18" aria-hidden="true" />
+        <button
+          type="button"
+          class="toolbar-btn toolbar-strikethrough"
+          :class="{ active: activeFormats.strike }"
+          :aria-pressed="activeFormats.strike"
+          @mousedown.prevent="execCommand(toggleStrikethroughCommand.key)"
+          @keydown.enter.space.prevent="execCommand(toggleStrikethroughCommand.key)"
+          title="删除线"
+          aria-label="删除线"
+        >
+          <Strikethrough :size="16" :stroke-width="1.75" aria-hidden="true" />
         </button>
-        <button type="button" class="toolbar-btn" @mousedown.prevent="execCommand(toggleEmphasisCommand.key)" @keydown.enter.space.prevent="execCommand(toggleEmphasisCommand.key)" title="斜体 (Ctrl+I)" aria-label="斜体">
-          <Italic :size="18" aria-hidden="true" />
+        <button
+          type="button"
+          class="toolbar-btn"
+          :class="{ active: activeFormats.italic }"
+          :aria-pressed="activeFormats.italic"
+          @mousedown.prevent="execCommand(toggleEmphasisCommand.key)"
+          @keydown.enter.space.prevent="execCommand(toggleEmphasisCommand.key)"
+          title="斜体 (Ctrl+I)"
+          aria-label="斜体"
+        >
+          <Italic :size="16" :stroke-width="1.75" aria-hidden="true" />
         </button>
-        <button type="button" class="toolbar-btn" @mousedown.prevent="execCommand(wrapInHeadingCommand.key, 2)" @keydown.enter.space.prevent="execCommand(wrapInHeadingCommand.key, 2)" title="标题 (H2)" aria-label="二级标题">
-          <Heading2 :size="18" aria-hidden="true" />
+        <button
+          type="button"
+          class="toolbar-btn"
+          :class="{ active: activeFormats.h2 }"
+          :aria-pressed="activeFormats.h2"
+          @mousedown.prevent="execCommand(wrapInHeadingCommand.key, 2)"
+          @keydown.enter.space.prevent="execCommand(wrapInHeadingCommand.key, 2)"
+          title="标题 (H2)"
+          aria-label="二级标题"
+        >
+          <Heading2 :size="16" :stroke-width="1.75" aria-hidden="true" />
         </button>
-        <button type="button" class="toolbar-btn" @mousedown.prevent="execCommand(wrapInHeadingCommand.key, 3)" @keydown.enter.space.prevent="execCommand(wrapInHeadingCommand.key, 3)" title="标题 (H3)" aria-label="三级标题">
-          <Heading3 :size="18" aria-hidden="true" />
+        <button
+          type="button"
+          class="toolbar-btn"
+          :class="{ active: activeFormats.h3 }"
+          :aria-pressed="activeFormats.h3"
+          @mousedown.prevent="execCommand(wrapInHeadingCommand.key, 3)"
+          @keydown.enter.space.prevent="execCommand(wrapInHeadingCommand.key, 3)"
+          title="标题 (H3)"
+          aria-label="三级标题"
+        >
+          <Heading3 :size="16" :stroke-width="1.75" aria-hidden="true" />
         </button>
         <div class="toolbar-divider"></div>
-        <button type="button" class="toolbar-btn" @mousedown.prevent="triggerFilePick()" @keydown.enter.space.prevent="triggerFilePick()" title="上传附件" aria-label="上传附件">
-          <Paperclip :size="18" aria-hidden="true" />
+        <button
+          type="button"
+          class="toolbar-btn"
+          @mousedown.prevent="triggerFilePick()"
+          @keydown.enter.space.prevent="triggerFilePick()"
+          title="上传附件"
+          aria-label="上传附件"
+        >
+          <Paperclip :size="16" :stroke-width="1.75" aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -360,8 +525,9 @@ defineExpose({ getMarkdown });
   display: flex;
   flex-direction: column;
   height: 100%;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  min-height: 0;
+  border: none;
+  border-radius: 0;
   overflow: hidden;
   background: var(--color-bg-secondary);
 }
@@ -369,24 +535,24 @@ defineExpose({ getMarkdown });
 .editor-toolbar {
   display: flex;
   align-items: center;
-  padding: 8px;
-  gap: 4px;
-  border-bottom: 1px solid var(--color-border);
+  padding: 5px 16px;
+  gap: 2px;
+  border-bottom: 1px solid var(--color-border-light);
   background: var(--color-bg-secondary);
   flex-wrap: wrap;
+  flex-shrink: 0;
 }
 
 .toolbar-btn {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--color-text-primary);
-  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  border-radius: 6px;
   cursor: pointer;
-  font-size: var(--font-size-md);
-  transition: background 0.2s;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -394,24 +560,55 @@ defineExpose({ getMarkdown });
 
 .toolbar-btn:hover {
   background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}
+
+.toolbar-btn.active {
+  background: var(--color-accent-light);
+  color: var(--color-accent);
 }
 
 .toolbar-divider {
   width: 1px;
-  height: 20px;
-  background: var(--color-border);
-  margin: 0 4px;
+  height: 16px;
+  background: var(--color-border-light);
+  margin: 0 6px;
 }
 
 .editor-content-area {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   position: relative;
+  background: var(--color-bg-secondary);
 }
 
-/* Override some Milkdown Crepe styles to fit our design */
+/* Complete Milkdown Crepe theme alignment (Light & Dark) */
+.milkdown {
+  --crepe-color-background: var(--color-bg-secondary);
+  --crepe-color-on-background: var(--color-text-primary);
+  --crepe-color-surface: var(--color-bg-primary);
+  --crepe-color-surface-low: var(--color-bg-primary);
+  --crepe-color-on-surface: var(--color-text-primary);
+  --crepe-color-on-surface-variant: var(--color-text-secondary);
+  --crepe-color-outline: var(--color-border);
+  --crepe-color-primary: var(--color-accent);
+  --crepe-color-secondary: var(--color-accent-light);
+  --crepe-color-on-secondary: var(--color-accent);
+  --crepe-color-inverse: var(--color-text-primary);
+  --crepe-color-on-inverse: var(--color-bg-secondary);
+  --crepe-color-inline-code: var(--color-accent);
+  --crepe-color-error: var(--color-danger);
+  --crepe-color-hover: var(--color-bg-hover);
+  --crepe-color-selected: var(--color-accent-light);
+  --crepe-color-inline-area: var(--color-bg-input);
+  --crepe-font-default: var(--font-family);
+  --crepe-font-title: var(--font-family);
+  --crepe-font-code: var(--font-mono);
+}
+
 .milkdown .editor {
-  min-height: 300px;
+  min-height: 100%;
   font-family: var(--font-family);
   color: var(--color-text-primary);
   line-height: 1.8;
@@ -422,21 +619,108 @@ defineExpose({ getMarkdown });
 }
 
 .milkdown .ProseMirror {
-  min-height: 300px;
-  padding: 16px;
+  max-width: 740px;
+  margin: 0 auto;
+  min-height: 360px;
+  padding: 28px 36px 96px;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  line-height: 1.8;
 }
 
 .milkdown .ProseMirror:focus {
   outline: none;
 }
 
-/* Adapt to dark mode */
-[data-theme="dark"] .milkdown {
-  --crepe-color-background: var(--color-bg-primary);
-  --crepe-color-surface: var(--color-bg-card);
-  --crepe-color-on-background: var(--color-text-primary);
-  --crepe-color-on-surface: var(--color-text-primary);
-  --crepe-color-outline: var(--color-border);
+.milkdown .ProseMirror h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  margin-top: 0.4em;
+  margin-bottom: 0.65em;
+  color: var(--color-text-primary);
+}
+
+.milkdown .ProseMirror h2 {
+  font-size: 1.35rem;
+  font-weight: 650;
+  line-height: 1.38;
+  letter-spacing: -0.015em;
+  margin-top: 1.5em;
+  margin-bottom: 0.55em;
+  color: var(--color-text-primary);
+}
+
+.milkdown .ProseMirror h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-top: 1.25em;
+  margin-bottom: 0.45em;
+  color: var(--color-text-primary);
+}
+
+.milkdown .ProseMirror p {
+  margin-bottom: 0.85em;
+}
+
+.milkdown .ProseMirror blockquote {
+  margin: 1em 0;
+  padding: 0.35em 0 0.35em 1em;
+  border-left: 3px solid var(--color-accent);
+  color: var(--color-text-secondary);
+  background: transparent;
+}
+
+.milkdown .ProseMirror blockquote::before {
+  background: var(--color-accent);
+}
+
+.milkdown .ProseMirror code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--color-bg-input);
+  color: var(--color-accent);
+}
+
+.milkdown .ProseMirror pre {
+  margin: 1em 0;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-light);
+  background: var(--color-bg-primary);
+  overflow-x: auto;
+}
+
+.milkdown .ProseMirror pre code {
+  padding: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+}
+
+.milkdown .ProseMirror img {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-light);
+  max-width: 100%;
+}
+
+.milkdown .ProseMirror hr {
+  border: none;
+  border-top: 1px solid var(--color-border-light);
+  margin: 1.5em 0;
+}
+
+.milkdown .ProseMirror a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.milkdown .ProseMirror input[type="checkbox"] {
+  accent-color: var(--color-accent);
 }
 
 .mobile-more-btn {
@@ -456,35 +740,39 @@ defineExpose({ getMarkdown });
 }
 
 @media (max-width: 768px) {
+  .milkdown .ProseMirror {
+    max-width: none;
+    padding: 18px 18px 48px;
+  }
+
   .milkdown .ProseMirror h1 {
-    font-size: 1.75rem;
+    font-size: 1.625rem;
     line-height: 1.3;
   }
 
   .milkdown .ProseMirror h2 {
-    font-size: 1.375rem;
+    font-size: 1.3rem;
     line-height: 1.4;
   }
 
-  .custom-editor-wrapper {
-    border: none;
-    border-radius: 0;
-  }
   .editor-content-area {
     order: 1;
   }
+
   .editor-toolbar {
     order: 2;
     justify-content: space-between;
     border-bottom: none;
-    border-top: 1px solid var(--color-border);
-    padding: var(--spacing-sm);
-    padding-bottom: max(var(--spacing-sm), env(safe-area-inset-bottom, 0px));
-    gap: var(--spacing-xs) 0;
+    border-top: 1px solid var(--color-border-light);
+    padding: 6px 8px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom, 0px));
+    gap: 4px 0;
   }
+
   .toolbar-btn {
     width: 44px;
     height: 44px;
+    border-radius: var(--radius-sm);
   }
 
   .toolbar-bold {
@@ -511,7 +799,9 @@ defineExpose({ getMarkdown });
     flex: 0 0 100%;
     align-items: center;
     justify-content: space-between;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--color-border-light);
+    margin-bottom: 4px;
   }
 }
-
 </style>
