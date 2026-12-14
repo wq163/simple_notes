@@ -1,17 +1,31 @@
 <template>
-  <div class="account-view">
+  <div class="account-view manage-container-narrow">
     <div class="page-header">
-      <h1 class="page-title">账号管理</h1>
+      <div>
+        <h1 class="page-title">账号管理</h1>
+        <p class="page-subtitle">个人资料、密码安全与登录会话</p>
+      </div>
     </div>
 
     <div class="account-sections">
-      <!-- Profile -->
+      <!-- Profile Summary & Edit -->
       <div class="settings-card card">
-        <h3 class="settings-section-title">个人信息</h3>
+        <div class="profile-banner">
+          <div class="profile-avatar">{{ authStore.user?.displayName?.charAt(0) || '?' }}</div>
+          <div class="profile-meta">
+            <div class="profile-name-row">
+              <span class="profile-name">{{ authStore.user?.displayName || authStore.user?.username }}</span>
+              <span class="role-badge">{{ authStore.user?.role === 'admin' ? '管理员' : '普通用户' }}</span>
+            </div>
+            <div class="profile-username font-mono">@{{ authStore.user?.username }}</div>
+          </div>
+        </div>
+
+        <h2 class="settings-section-title">个人信息</h2>
 
         <div class="form-group">
           <label class="form-label" for="account-username">用户名</label>
-          <input id="account-username" class="form-input" :value="authStore.user?.username" disabled />
+          <input id="account-username" class="form-input font-mono" :value="authStore.user?.username" disabled />
         </div>
 
         <div class="form-group">
@@ -20,14 +34,14 @@
         </div>
 
         <button class="btn btn-primary" @click="updateProfile" :disabled="!displayName.trim()">
-          <Save :size="17" aria-hidden="true" />
-          保存
+          <Save :size="16" :stroke-width="1.75" aria-hidden="true" />
+          保存修改
         </button>
       </div>
 
       <!-- Change Password -->
       <div class="settings-card card">
-        <h3 class="settings-section-title">修改密码</h3>
+        <h2 class="settings-section-title">修改密码</h2>
 
         <div class="form-group">
           <label class="form-label" for="old-password">旧密码</label>
@@ -45,15 +59,19 @@
         </div>
 
         <button class="btn btn-primary" @click="changePassword">
-          <KeyRound :size="17" aria-hidden="true" />
-          修改密码
+          <KeyRound :size="16" :stroke-width="1.75" aria-hidden="true" />
+          更新密码
         </button>
       </div>
 
       <!-- Logout -->
-      <div class="settings-card card">
+      <div class="settings-card card logout-card">
+        <div class="logout-info">
+          <div class="logout-title">退出当前账号</div>
+          <div class="logout-desc">退出后将清除本设备的登录令牌</div>
+        </div>
         <button class="btn btn-danger" @click="handleLogout">
-          <LogOut :size="17" aria-hidden="true" />
+          <LogOut :size="16" :stroke-width="1.75" aria-hidden="true" />
           退出登录
         </button>
       </div>
@@ -129,19 +147,100 @@ onMounted(() => {
 .account-sections {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-lg);
-  max-width: 640px;
+  gap: 16px;
 }
 
 .settings-card {
-  padding: var(--spacing-lg);
+  padding: 20px 22px;
+}
+
+.profile-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.profile-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.profile-meta {
+  min-width: 0;
+}
+
+.profile-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.profile-name {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.role-badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.profile-username {
+  margin-top: 2px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
 }
 
 .settings-section-title {
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
   font-weight: 600;
-  margin-bottom: var(--spacing-lg);
-  padding-bottom: var(--spacing-sm);
+  color: var(--color-text-primary);
+  margin-bottom: 16px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--color-border-light);
+}
+
+.logout-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}
+
+.logout-title {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.logout-desc {
+  margin-top: 2px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 768px) {
+  .logout-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 </style>

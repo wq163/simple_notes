@@ -2,28 +2,32 @@
   <div class="editor-view">
     <div class="editor-header">
       <button class="btn btn-ghost back-btn" aria-label="返回笔记列表" @click="goBack">
-        <ArrowLeft :size="18" aria-hidden="true" />
+        <ArrowLeft :size="18" :stroke-width="1.75" aria-hidden="true" />
       </button>
+
       <div class="editor-meta">
-        <select v-model="selectedCategory" class="form-input category-select" aria-label="笔记分类">
-          <option v-for="cat in notesStore.categories" :key="cat.id" :value="cat.id">
-            {{ categoryOptionLabel(cat) }}
-          </option>
-        </select>
+        <CustomSelect
+          v-model="selectedCategory"
+          :options="categoryOptions"
+          aria-label="笔记分类"
+          placeholder="选择分类"
+          compact
+          class="category-picker"
+        />
       </div>
+
       <div class="editor-actions">
         <span class="save-status" :class="`save-status-${saveStatus}`" :title="saveStatusText" aria-live="polite">
-          <LoaderCircle v-if="saveStatus === 'saving'" :size="15" class="status-spinner" aria-hidden="true" />
-          <CheckCircle2 v-else-if="saveStatus === 'saved'" :size="15" aria-hidden="true" />
-          <AlertCircle v-else-if="saveStatus === 'error'" :size="15" aria-hidden="true" />
-          <span class="save-status-text">{{ saveStatusText }}</span>
+          <LoaderCircle v-if="saveStatus === 'saving'" :size="14" :stroke-width="1.75" class="status-spinner" aria-hidden="true" />
+          <CheckCircle2 v-else-if="saveStatus === 'saved'" :size="14" :stroke-width="1.75" aria-hidden="true" />
+          <AlertCircle v-else-if="saveStatus === 'error'" :size="14" :stroke-width="1.75" aria-hidden="true" />
+          <span class="save-status-text tabular-nums">{{ saveStatusText }}</span>
         </span>
-        <button class="btn btn-ghost btn-icon" @click="saveNote" title="保存笔记" aria-label="保存笔记">
-          <Save :size="18" aria-hidden="true" />
+        <button class="btn btn-ghost btn-icon save-btn" @click="saveNote" title="保存笔记 (Ctrl+S)" aria-label="保存笔记">
+          <Save :size="17" :stroke-width="1.75" aria-hidden="true" />
         </button>
       </div>
     </div>
-
 
     <!-- Milkdown Editor Area -->
     <div class="editor-body" v-if="editorReady">
@@ -38,6 +42,20 @@
     <div v-else class="loading-spinner">
       <div class="spinner"></div>
     </div>
+
+    <!-- Desktop Micro Status Bar -->
+    <footer v-if="editorReady" class="editor-statusbar desktop-only" aria-label="文档信息">
+      <span class="statusbar-item tabular-nums">{{ noteStats.chars }} 字</span>
+      <template v-if="noteStats.chars > 0">
+        <span class="statusbar-dot" aria-hidden="true">·</span>
+        <span class="statusbar-item tabular-nums">预计阅读 {{ noteStats.minutes }} 分钟</span>
+      </template>
+      <template v-if="noteStats.lines > 0">
+        <span class="statusbar-dot" aria-hidden="true">·</span>
+        <span class="statusbar-item tabular-nums">{{ noteStats.lines }} 行</span>
+      </template>
+      <span class="statusbar-shortcut">Ctrl + S 保存</span>
+    </footer>
   </div>
 </template>
 
@@ -45,8 +63,10 @@
 import { ref, onMounted, onBeforeUnmount, inject, computed, watch } from 'vue';
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { AlertCircle, ArrowLeft, CheckCircle2, LoaderCircle, Save } from '@lucide/vue';
-import { useNotesStore, type Category } from '@/stores/notes';
+import { useNotesStore } from '@/stores/notes';
 import MilkdownWrapper from '@/components/MilkdownWrapper.vue';
+import CustomSelect from '@/components/CustomSelect.vue';
+import type { SelectOption } from '@/types/ui';
 import api from '@/api';
 
 const route = useRoute();
@@ -90,11 +110,31 @@ const saveStatusText = computed(() => {
   return isDirty.value ? '未保存' : '已保存';
 });
 
-function categoryOptionLabel(category: Category) {
-  return category.isDefault
-    ? '首页 - 默认'
-    : `${category.notebookName || '未分配笔记本'} - ${category.name}`;
-}
+const categoryOptions = computed<SelectOption[]>(() =>
+  notesStore.categories.map(category => ({
+    value: category.id,
+    prefix: category.isDefault ? '首页' : (category.notebookName || '未分配笔记本'),
+    label: category.isDefault ? '默认' : category.name,
+  })),
+);
+
+const noteStats = computed(() => {
+  const raw = currentContent.value || '';
+  const stripped = raw
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[`*_~>#-]/g, ' ')
+    .trim();
+  const cjkCount = (stripped.match(/[\u4e00-\u9fff]/g) || []).length;
+  const nonCjkWords = stripped
+    .replace(/[\u4e00-\u9fff]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean).length;
+  const chars = cjkCount + nonCjkWords;
+  const minutes = chars > 0 ? Math.max(1, Math.ceil(chars / 350)) : 0;
+  const lines = raw.trim() ? raw.split('\n').filter(line => line.trim()).length : 0;
+  return { chars, minutes, lines };
+});
 
 // Ctrl+S / Cmd+S 快捷键保存
 function handleKeyDown(e: KeyboardEvent) {
@@ -209,7 +249,7 @@ async function persistSnapshot(): Promise<boolean> {
     const tagRegex = /(?:^|\s)\\?#([a-zA-Z0-9_\u4e00-\u9fa5]+)/g;
     const matches = [...content.matchAll(tagRegex)];
     const tagNames = [...new Set(matches.map(m => m[1]))];
-    
+
     selectedTags.value = [];
     for (const name of tagNames) {
       let tag = notesStore.tags.find(t => t.name.toLowerCase() === name.toLowerCase());
@@ -244,7 +284,7 @@ async function persistSnapshot(): Promise<boolean> {
     await notesStore.fetchTags();
     await refreshCurrentList();
     return true;
-  } catch (e: any) {
+  } catch {
     saveStatus.value = 'error';
     return false;
   } finally {
@@ -344,7 +384,7 @@ onMounted(async () => {
       selectedTags.value = note.tags.map(t => t.id);
     } catch {
       showToast('加载笔记失败', 'error');
-      goBack();
+      await goBack();
       return;
     }
   }
@@ -371,49 +411,46 @@ defineExpose({ flushSave });
   display: flex;
   flex-direction: column;
   height: 100%;
-  min-height: calc(100vh - 120px);
+  min-height: 0;
   background: var(--color-bg-secondary);
-  border-radius: var(--radius-md);
 }
 
 .editor-header {
   display: flex;
   align-items: center;
-  gap: var(--spacing-md);
-  padding-bottom: var(--spacing-sm);
+  gap: 10px;
+  min-height: 46px;
+  padding: 6px 16px;
   border-bottom: 1px solid var(--color-border-light);
-  flex-wrap: wrap;
+  background: var(--color-bg-secondary);
+  flex-shrink: 0;
 }
 
-.category-select {
-  padding: 8px 12px;
-  font-size: var(--font-size-sm);
-  max-width: 200px;
+.editor-meta {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
-:global([data-theme="dark"]) .category-select {
-  color-scheme: dark;
+.category-picker {
+  max-width: 240px;
 }
 
 .editor-actions {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
-}
-
-.editor-meta {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  flex-wrap: nowrap;
+  gap: 6px;
   flex-shrink: 0;
 }
 
 .save-status {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-xs);
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
   white-space: nowrap;
@@ -421,6 +458,7 @@ defineExpose({ flushSave });
 
 .save-status-error {
   color: var(--color-danger);
+  background: var(--color-danger-subtle);
 }
 
 .save-status-saved {
@@ -431,30 +469,66 @@ defineExpose({ flushSave });
   animation: spin 0.8s linear infinite;
 }
 
+.save-btn {
+  width: 32px;
+  height: 32px;
+}
+
+.editor-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-view .loading-spinner {
+  flex: 1;
+}
+
+.editor-statusbar {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 16px;
+  border-top: 1px solid var(--color-border-light);
+  background: var(--color-bg-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.statusbar-dot {
+  opacity: 0.45;
+}
+
+.statusbar-shortcut {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0.75;
+}
+
 @media (min-width: 769px) {
   .back-btn {
     display: none;
   }
 }
 
-.editor-body {
-  flex: 1;
-  padding-top: var(--spacing-md);
-  min-height: 0;
-  overflow-y: auto;
-}
-
 @media (max-width: 768px) {
   .editor-view {
-    border-radius: 0;
-    min-height: 100%;
+    height: 100%;
     background: var(--color-bg-secondary);
   }
 
   .editor-header {
     flex-wrap: nowrap;
-    gap: var(--spacing-xs);
-    padding: var(--spacing-sm) var(--spacing-md);
+    gap: 6px;
+    height: var(--topbar-height);
+    min-height: var(--topbar-height);
+    padding: 0 10px;
   }
 
   .editor-meta {
@@ -462,20 +536,15 @@ defineExpose({ flushSave });
     min-width: 0;
   }
 
-  .category-select {
+  .category-picker {
     width: 100%;
-    min-height: 44px;
-    padding: 0 var(--spacing-sm);
-    border: 4px solid transparent;
-    border-radius: var(--radius-lg);
-    background: var(--color-bg-input) padding-box;
-    text-overflow: ellipsis;
+    max-width: none;
   }
 
   .editor-actions {
     flex: none;
-    max-width: 60%;
-    gap: var(--spacing-xs);
+    max-width: 55%;
+    gap: 4px;
   }
 
   .back-btn,
@@ -500,8 +569,8 @@ defineExpose({ flushSave });
     text-overflow: ellipsis;
   }
 
-  .editor-body {
-    padding-top: 0;
+  .editor-statusbar {
+    display: none;
   }
 }
 </style>

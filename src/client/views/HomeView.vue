@@ -1,9 +1,9 @@
 <template>
   <div ref="workspaceRef" class="workspace-view" :style="{ '--notes-list-width': listWidth + 'px' }">
     <!-- Left Pane: Notes List -->
-    <div 
+    <div
       ref="notesListPaneRef"
-      class="notes-list-pane" 
+      class="notes-list-pane"
       id="notes-list-pane"
       :class="{
         'mobile-hidden': isEditorOpen,
@@ -12,107 +12,135 @@
     >
       <h1 class="sr-only">{{ pageTitle }}</h1>
       <div v-if="isTrash && !notesStore.loading && notesStore.notes.length > 0" class="trash-list-actions">
-        <button class="btn btn-ghost btn-sm text-danger" @click="emptyTrash" style="color: var(--color-danger);">
-          <Trash2 :size="17" aria-hidden="true" />
+        <button class="btn btn-danger-ghost btn-sm trash-empty-btn" @click="emptyTrash">
+          <Trash2 :size="15" :stroke-width="1.75" aria-hidden="true" />
           清空回收站
         </button>
       </div>
 
-    <!-- Loading -->
-    <div v-if="notesStore.loading" class="loading-spinner">
-      <div class="spinner"></div>
-    </div>
+      <!-- Loading Skeleton -->
+      <div
+        v-if="notesStore.loading"
+        class="notes-skeleton"
+        :class="{ 'flat-list': settingsStore.noteListStyle === 'flat' }"
+        aria-label="加载笔记列表"
+      >
+        <div v-for="item in 4" :key="item" class="skeleton-card">
+          <span class="skeleton-bar skeleton-title" :style="{ width: `${62 + (item % 3) * 11}%` }"></span>
+          <span class="skeleton-bar skeleton-line"></span>
+          <span class="skeleton-bar skeleton-line short"></span>
+          <div class="skeleton-footer">
+            <span class="skeleton-bar skeleton-meta"></span>
+            <span class="skeleton-bar skeleton-time"></span>
+          </div>
+        </div>
+      </div>
 
-    <!-- Notes List -->
-    <div v-else-if="notesStore.notes.length > 0" class="notes-grid" :class="{ 'flat-list': settingsStore.noteListStyle === 'flat' }">
-      <template v-for="section in noteSections" :key="section.label">
-        <div class="section-label">{{ section.label }}</div>
-        <article
-          v-for="note in section.notes"
-          :key="note.id"
-          class="note-card card"
-          :class="{ pinned: note.isPinned, selected: selectedNoteId === note.id }"
-        >
-          <button class="note-card-open" @click="openNote(note)" :aria-current="selectedNoteId === note.id ? 'true' : undefined">
-            <div class="note-card-header">
-              <Pin v-if="note.isPinned" class="pin-icon" :size="15" aria-hidden="true" />
-              <h3 class="note-title">{{ note.title }}</h3>
-            </div>
-            <p class="note-preview">{{ note.preview || '空笔记' }}</p>
-            <div class="note-card-footer">
-              <span class="note-category">{{ note.categoryName }}</span>
-              <div v-if="note.tags.length" class="note-tags">
-                <span v-for="tag in note.tags.slice(0, 3)" :key="tag.id" class="tag-badge">{{ tag.name }}</span>
+      <!-- Notes List -->
+      <div v-else-if="notesStore.notes.length > 0" class="notes-grid" :class="{ 'flat-list': settingsStore.noteListStyle === 'flat' }">
+        <template v-for="section in noteSections" :key="section.label">
+          <div class="section-label">{{ section.label }}</div>
+          <article
+            v-for="note in section.notes"
+            :key="note.id"
+            class="note-card card"
+            :class="{ pinned: note.isPinned, selected: selectedNoteId === note.id }"
+          >
+            <button class="note-card-open" @click="openNote(note)" :aria-current="selectedNoteId === note.id ? 'true' : undefined">
+              <div class="note-card-header">
+                <Pin v-if="note.isPinned" class="pin-icon" :size="14" :stroke-width="1.75" aria-hidden="true" />
+                <h3 class="note-title">{{ note.title }}</h3>
               </div>
-              <span class="note-time">{{ formatTime(note.updatedAt) }}</span>
-            </div>
-          </button>
-          <div class="note-actions desktop-only">
-            <button class="btn btn-ghost btn-icon btn-sm" @click="togglePin(note)" :title="note.isPinned ? '取消置顶' : '置顶'" :aria-label="note.isPinned ? '取消置顶' : '置顶'">
-              <component :is="note.isPinned ? PinOff : Pin" :size="17" aria-hidden="true" />
+              <p class="note-preview">{{ note.preview || '空笔记' }}</p>
+              <div class="note-card-footer">
+                <span class="note-category">{{ note.categoryName }}</span>
+                <div v-if="note.tags.length" class="note-tags">
+                  <span v-for="tag in note.tags.slice(0, 3)" :key="tag.id" class="note-tag-chip">
+                    #{{ tag.name }}
+                  </span>
+                </div>
+                <span class="note-time tabular-nums">{{ formatTime(note.updatedAt) }}</span>
+              </div>
             </button>
-            <button class="btn btn-ghost btn-icon btn-sm" @click="deleteNote(note)" title="删除" aria-label="删除">
-              <Trash2 :size="17" aria-hidden="true" />
-            </button>
-          </div>
-          <details class="note-more mobile-only" name="note-actions">
-            <summary class="btn btn-ghost btn-icon" :aria-label="`笔记操作：${note.title}`">
-              <Ellipsis :size="20" aria-hidden="true" />
-            </summary>
-            <div class="note-more-actions">
-              <button type="button" class="btn btn-ghost" @click="togglePin(note)">
-                <component :is="note.isPinned ? PinOff : Pin" :size="17" aria-hidden="true" />
-                {{ note.isPinned ? '取消置顶' : '置顶' }}
+            <div class="note-actions desktop-only">
+              <button
+                class="btn btn-ghost btn-icon btn-sm"
+                @click="togglePin(note)"
+                :title="note.isPinned ? '取消置顶' : '置顶'"
+                :aria-label="note.isPinned ? '取消置顶' : '置顶'"
+              >
+                <component :is="note.isPinned ? PinOff : Pin" :size="15" :stroke-width="1.75" aria-hidden="true" />
               </button>
-              <button type="button" class="btn btn-ghost" @click="deleteNote(note)">
-                <Trash2 :size="17" aria-hidden="true" />
-                删除
+              <button
+                class="btn btn-danger-ghost btn-icon btn-sm"
+                @click="deleteNote(note)"
+                title="删除"
+                aria-label="删除"
+              >
+                <Trash2 :size="15" :stroke-width="1.75" aria-hidden="true" />
               </button>
             </div>
-          </details>
-        </article>
-      </template>
+            <details class="note-more mobile-only" name="note-actions">
+              <summary class="btn btn-ghost btn-icon" :aria-label="`笔记操作：${note.title}`">
+                <Ellipsis :size="18" :stroke-width="1.75" aria-hidden="true" />
+              </summary>
+              <div class="note-more-actions">
+                <button type="button" class="btn btn-ghost" @click="onMobilePin(note, $event)">
+                  <component :is="note.isPinned ? PinOff : Pin" :size="16" :stroke-width="1.75" aria-hidden="true" />
+                  {{ note.isPinned ? '取消置顶' : '置顶' }}
+                </button>
+                <button type="button" class="btn btn-danger-ghost" @click="onMobileDelete(note, $event)">
+                  <Trash2 :size="16" :stroke-width="1.75" aria-hidden="true" />
+                  删除
+                </button>
+              </div>
+            </details>
+          </article>
+        </template>
 
-      <!-- Trash: no grouping, show all with restore button -->
-      <template v-if="isTrash">
-        <article
-          v-for="note in notesStore.notes"
-          :key="note.id"
-          class="note-card card"
-        >
-          <div class="note-card-open note-card-readonly">
-            <div class="note-card-header">
-              <h3 class="note-title">{{ note.title }}</h3>
+        <!-- Trash: no grouping, show all with restore button -->
+        <template v-if="isTrash">
+          <article
+            v-for="note in notesStore.notes"
+            :key="note.id"
+            class="note-card card"
+          >
+            <div class="note-card-open note-card-readonly">
+              <div class="note-card-header">
+                <h3 class="note-title">{{ note.title }}</h3>
+              </div>
+              <p class="note-preview">{{ note.preview || '空笔记' }}</p>
+              <div class="note-card-footer">
+                <span class="note-category">{{ note.categoryName }}</span>
+                <span class="note-time tabular-nums">{{ formatTime(note.updatedAt) }}</span>
+              </div>
             </div>
-            <p class="note-preview">{{ note.preview || '空笔记' }}</p>
-            <div class="note-card-footer">
-              <span class="note-category">{{ note.categoryName }}</span>
-              <span class="note-time">{{ formatTime(note.updatedAt) }}</span>
+            <div class="note-actions trash-actions">
+              <button class="btn btn-ghost btn-icon btn-sm" @click="restoreNote(note)" title="恢复" aria-label="恢复">
+                <RotateCcw :size="15" :stroke-width="1.75" aria-hidden="true" />
+              </button>
+              <button class="btn btn-danger-ghost btn-icon btn-sm" @click="deleteNote(note)" title="永久删除" aria-label="永久删除">
+                <Trash2 :size="15" :stroke-width="1.75" aria-hidden="true" />
+              </button>
             </div>
-          </div>
-          <div class="note-actions">
-            <button class="btn btn-ghost btn-icon btn-sm" @click="restoreNote(note)" title="恢复" aria-label="恢复">
-              <RotateCcw :size="17" aria-hidden="true" />
-            </button>
-            <button class="btn btn-ghost btn-icon btn-sm" @click="deleteNote(note)" title="永久删除" aria-label="永久删除">
-              <Trash2 :size="17" aria-hidden="true" />
-            </button>
-          </div>
-        </article>
-      </template>
-    </div>
+          </article>
+        </template>
+      </div>
 
-    <!-- Empty State -->
-    <div v-else class="empty-state">
-      <Trash2 v-if="isTrash" class="empty-state-icon" :size="48" aria-hidden="true" />
-      <NotebookPen v-else class="empty-state-icon" :size="48" aria-hidden="true" />
-      <p class="empty-state-text">
-        {{ isTrash ? '回收站是空的' : isSearch ? '没有找到匹配的笔记' : '还没有笔记' }}
-      </p>
-      <router-link v-if="!isTrash && !isSearch" :to="newNoteTarget" class="btn btn-primary">
-        创建第一条笔记
-      </router-link>
-    </div>
+      <!-- Empty State -->
+      <div v-else class="empty-state">
+        <div class="empty-state-icon-wrap" aria-hidden="true">
+          <Trash2 v-if="isTrash" :size="24" :stroke-width="1.5" />
+          <NotebookPen v-else :size="24" :stroke-width="1.5" />
+        </div>
+        <p class="empty-state-text">
+          {{ isTrash ? '回收站是空的' : isSearch ? '没有找到匹配的笔记' : '还没有笔记' }}
+        </p>
+        <router-link v-if="!isTrash && !isSearch" :to="newNoteTarget" class="btn btn-primary btn-sm">
+          <Plus :size="15" :stroke-width="2" aria-hidden="true" />
+          创建第一条笔记
+        </router-link>
+      </div>
     </div> <!-- Close notes-list-pane -->
 
     <!-- Drag Resizer -->
@@ -133,15 +161,23 @@
     ></div>
 
     <!-- Right Pane: Editor -->
-    <div class="editor-pane" :class="{ 'mobile-hidden': !route.query.noteId && !route.query.newNote, 'mobile-editing': route.query.noteId || route.query.newNote }">
-      <NoteEditorView 
-        v-if="route.query.noteId || route.query.newNote"
+    <div class="editor-pane" :class="{ 'mobile-hidden': !isEditorOpen, 'mobile-editing': isEditorOpen }">
+      <NoteEditorView
+        v-if="isEditorOpen"
         ref="editorRef"
         :key="editorKey"
       />
       <div v-else class="empty-editor-state">
-        <NotebookPen class="empty-icon" :size="48" aria-hidden="true" />
-        <p>请选择一条笔记或创建新笔记</p>
+        <div class="empty-editor-badge" aria-hidden="true">
+          <NotebookPen :size="28" :stroke-width="1.5" />
+        </div>
+        <h2 class="empty-editor-title">准备开始记录</h2>
+        <p class="empty-editor-desc">从左侧选择一条笔记继续编辑，或者新建一篇空白笔记。</p>
+        <router-link v-if="!isTrash" :to="newNoteTarget" class="btn btn-primary empty-editor-btn">
+          <Plus :size="16" :stroke-width="2" aria-hidden="true" />
+          新建笔记
+        </router-link>
+        <p class="empty-editor-hint">编辑时按 <kbd>Ctrl</kbd> + <kbd>S</kbd> 可立即保存</p>
       </div>
     </div>
   </div>
@@ -150,9 +186,10 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref, watch, inject, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { Ellipsis, NotebookPen, Pin, PinOff, RotateCcw, Trash2 } from '@lucide/vue';
+import { Ellipsis, NotebookPen, Pin, PinOff, Plus, RotateCcw, Trash2 } from '@lucide/vue';
 import { useNotesStore, type NoteListItem } from '@/stores/notes';
 import { useSettingsStore } from '@/stores/settings';
+import type { ConfirmFn } from '@/composables/useConfirm';
 import NoteEditorView from '@/views/NoteEditorView.vue';
 
 const route = useRoute();
@@ -160,6 +197,7 @@ const router = useRouter();
 const notesStore = useNotesStore();
 const settingsStore = useSettingsStore();
 const showToast = inject<(msg: string, type: string) => void>('showToast')!;
+const confirmAction = inject<ConfirmFn>('confirmAction')!;
 const editorRef = ref<{ flushSave: (showErrorFeedback?: boolean) => Promise<boolean> } | null>(null);
 
 const isTrash = computed(() => route.name === 'Trash');
@@ -264,6 +302,21 @@ async function restoreListScroll() {
   requestAnimationFrame(applyPosition);
 }
 
+function closeDetailsMenu(event: Event) {
+  const details = (event.currentTarget as HTMLElement | null)?.closest('details');
+  if (details) details.open = false;
+}
+
+async function onMobilePin(note: NoteListItem, event: Event) {
+  closeDetailsMenu(event);
+  await togglePin(note);
+}
+
+async function onMobileDelete(note: NoteListItem, event: Event) {
+  closeDetailsMenu(event);
+  await deleteNote(note);
+}
+
 async function togglePin(note: NoteListItem) {
   try {
     await notesStore.togglePin(note.id);
@@ -274,8 +327,15 @@ async function togglePin(note: NoteListItem) {
 }
 
 async function deleteNote(note: NoteListItem) {
-  const msg = isTrash.value ? '确定永久删除这条笔记？此操作不可恢复。' : '确定将这条笔记移入回收站？';
-  if (!confirm(msg)) return;
+  const confirmed = await confirmAction({
+    title: isTrash.value ? '永久删除笔记' : '移入回收站',
+    message: isTrash.value
+      ? `确定永久删除“${note.title}”？此操作不可恢复。`
+      : `确定将“${note.title}”移入回收站？你可以在回收站中随时恢复。`,
+    confirmText: isTrash.value ? '永久删除' : '移入回收站',
+    danger: true,
+  });
+  if (!confirmed) return;
 
   try {
     if (selectedNoteId.value === note.id && editorRef.value) {
@@ -310,7 +370,13 @@ async function restoreNote(note: NoteListItem) {
 }
 
 async function emptyTrash() {
-  if (!confirm('确定要清空回收站吗？所有笔记将被永久删除，不可恢复！')) return;
+  const confirmed = await confirmAction({
+    title: '清空回收站',
+    message: '确定要清空回收站吗？其中的所有笔记将被永久删除，无法恢复。',
+    confirmText: '全部永久删除',
+    danger: true,
+  });
+  if (!confirmed) return;
   try {
     await notesStore.emptyTrash();
     await loadNotes();
@@ -327,7 +393,7 @@ const notesListMinWidth = 250;
 const notesListMaxWidth = 800;
 const editorMinWidth = 380;
 const workspaceWidth = ref(window.innerWidth);
-const preferredListWidth = ref(parseInt(localStorage.getItem('notesListWidth') || '', 10) || 360);
+const preferredListWidth = ref(parseInt(localStorage.getItem('notesListWidth') || '', 10) || 340);
 const maxListWidth = computed(() => Math.max(notesListMinWidth, Math.min(notesListMaxWidth, workspaceWidth.value - editorMinWidth)));
 const listWidth = computed(() => clampListWidth(preferredListWidth.value));
 const isResizing = ref(false);
@@ -400,15 +466,15 @@ watch(isEditorOpen, (open, wasOpen) => {
   display: flex;
   height: 100%;
   overflow: hidden;
-  gap: var(--spacing-sm);
+  gap: 0;
 }
 
 .notes-list-pane {
-  flex: none; /* Changed from flex: 1 to allow explicit width from style */
+  flex: none;
   display: flex;
   flex-direction: column;
-  padding-right: var(--spacing-sm);
   overflow-y: auto;
+  background: var(--color-bg-primary);
   scrollbar-width: none;
 }
 
@@ -423,11 +489,10 @@ watch(isEditorOpen, (open, wasOpen) => {
 }
 
 .editor-pane {
-  flex: 2;
+  flex: 1;
   display: flex;
   flex-direction: column;
-  min-width: 0; /* prevent flex blowout */
-  border-radius: 0 0 0 var(--radius-md);
+  min-width: 0;
   background: var(--color-bg-secondary);
   overflow: hidden;
 }
@@ -438,21 +503,121 @@ watch(isEditorOpen, (open, wasOpen) => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  padding: var(--spacing-xl);
+  text-align: center;
   color: var(--color-text-muted);
   background: var(--color-bg-secondary);
-  border-radius: inherit;
 }
 
-.empty-icon {
-  font-size: 48px;
+.empty-editor-badge {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   margin-bottom: var(--spacing-md);
-  opacity: 0.5;
+}
+
+.empty-editor-title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: 6px;
+}
+
+.empty-editor-desc {
+  max-width: 280px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  line-height: 1.55;
+  margin-bottom: var(--spacing-lg);
+}
+
+.empty-editor-btn {
+  margin-bottom: var(--spacing-md);
+}
+
+.empty-editor-hint {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.empty-editor-hint kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  margin: 0 2px;
+  border-radius: 5px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+/* Skeleton Loader */
+.notes-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeleton-card {
+  padding: 13px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-light);
+  background: var(--color-bg-card);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.notes-skeleton.flat-list {
+  gap: 0;
+  background: var(--color-bg-card);
+}
+
+.notes-skeleton.flat-list .skeleton-card {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.skeleton-title {
+  height: 15px;
+}
+
+.skeleton-line {
+  height: 12px;
+  width: 94%;
+}
+
+.skeleton-line.short {
+  width: 68%;
+}
+
+.skeleton-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+}
+
+.skeleton-meta {
+  width: 56px;
+  height: 11px;
+}
+
+.skeleton-time {
+  width: 44px;
+  height: 11px;
 }
 
 .notes-grid {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
+  gap: 8px;
 }
 
 .note-card {
@@ -460,13 +625,14 @@ watch(isEditorOpen, (open, wasOpen) => {
   overflow: hidden;
   border: 1px solid var(--color-border-light);
   border-radius: var(--radius-sm);
+  background: var(--color-bg-card);
   box-shadow: none;
   transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .note-card:hover {
   border-color: var(--color-border);
-  box-shadow: none;
+  background: var(--color-bg-card);
 }
 
 .note-card.selected {
@@ -476,7 +642,7 @@ watch(isEditorOpen, (open, wasOpen) => {
 
 .note-card-open {
   width: 100%;
-  padding: var(--spacing-md);
+  padding: 13px 14px;
   border: 0;
   background: transparent;
   color: inherit;
@@ -496,20 +662,20 @@ watch(isEditorOpen, (open, wasOpen) => {
 .note-card-header {
   display: flex;
   align-items: flex-start;
-  gap: var(--spacing-sm);
-  margin-bottom: var(--spacing-sm);
+  gap: 6px;
+  margin-bottom: 5px;
   padding-right: 76px;
 }
 
 .pin-icon {
   color: var(--color-accent);
-  margin-top: 3px;
+  margin-top: 4px;
   flex-shrink: 0;
 }
 
 .note-title {
   flex: 1;
-  font-size: var(--font-size-md);
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--color-text-primary);
   line-height: 1.4;
@@ -528,16 +694,17 @@ watch(isEditorOpen, (open, wasOpen) => {
 
 .note-actions {
   position: absolute;
-  top: var(--spacing-md);
-  right: var(--spacing-md);
+  top: 10px;
+  right: 10px;
   display: flex;
-  gap: var(--spacing-xs);
+  gap: 2px;
   opacity: 0;
   transition: opacity var(--transition-fast);
 }
 
 .note-card:hover .note-actions,
-.note-card:focus-within .note-actions {
+.note-card:focus-within .note-actions,
+.note-actions.trash-actions {
   opacity: 1;
 }
 
@@ -546,22 +713,22 @@ watch(isEditorOpen, (open, wasOpen) => {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: 1.5;
-  max-height: 3em;
+  font-size: var(--font-size-xs);
+  line-height: 1.55;
+  max-height: 3.1em;
   overflow: hidden;
-  margin-bottom: var(--spacing-sm);
+  margin-bottom: 9px;
 }
 
 .note-card-footer {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: 8px;
   min-width: 0;
 }
 
 .note-category {
-  font-size: var(--font-size-xs);
+  font-size: 11px;
   color: var(--color-text-muted);
   max-width: 40%;
   overflow: hidden;
@@ -571,42 +738,53 @@ watch(isEditorOpen, (open, wasOpen) => {
 
 .note-tags {
   display: flex;
-  gap: 4px;
+  align-items: center;
+  gap: 5px;
   min-width: 0;
   overflow: hidden;
 }
 
-.note-tags .tag-badge {
-  display: block;
+.note-tag-chip {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-full);
+  padding: 0 6px;
+  line-height: 1.55;
   min-width: 0;
-  padding: 1px 7px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.note-card.selected .note-tag-chip {
+  border-color: var(--color-border);
+  color: var(--color-text-secondary);
+}
+
 .note-time {
-  font-size: var(--font-size-xs);
+  font-size: 11px;
   color: var(--color-text-muted);
   margin-left: auto;
   white-space: nowrap;
+  transition: opacity var(--transition-fast);
 }
 
 .note-card.pinned {
-  border-left: 3px solid var(--color-accent);
+  box-shadow: inset 2.5px 0 0 var(--color-accent);
 }
 
 .section-label {
-  font-size: var(--font-size-xs);
+  font-size: 11px;
   color: var(--color-text-muted);
-  font-weight: 500;
-  padding: var(--spacing-sm) 0 var(--spacing-xs);
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  font-weight: 600;
+  padding: 8px 15px 2px;
+  letter-spacing: 0.05em;
 }
 
-.notes-grid:not(.flat-list) .section-label {
-  padding-inline-start: calc(var(--spacing-md) + 1px);
+.notes-grid:not(.flat-list) .section-label:first-child {
+  padding-top: 2px;
 }
 
 .notes-grid.flat-list {
@@ -616,9 +794,9 @@ watch(isEditorOpen, (open, wasOpen) => {
 
 .notes-grid.flat-list .section-label {
   margin: 0;
-  padding: var(--spacing-xs) var(--spacing-md);
-  background: var(--color-bg-hover);
-  font-weight: 600;
+  padding: 6px 14px;
+  background: var(--color-bg-primary);
+  border-bottom: 1px solid var(--color-border-light);
   line-height: 1rem;
 }
 
@@ -626,6 +804,10 @@ watch(isEditorOpen, (open, wasOpen) => {
   border: 0;
   border-radius: 0;
   background: transparent;
+}
+
+.flat-list .note-card.pinned {
+  box-shadow: none;
 }
 
 .flat-list .note-card + .note-card {
@@ -638,12 +820,17 @@ watch(isEditorOpen, (open, wasOpen) => {
 
 .flat-list .note-card.selected {
   background: var(--color-accent-light);
+  box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
 .trash-list-actions {
   display: flex;
   justify-content: flex-end;
-  padding: var(--spacing-xs) 0;
+  padding: 0 0 8px;
+}
+
+.trash-empty-btn {
+  color: var(--color-danger);
 }
 
 @media (max-width: 768px) {
@@ -658,8 +845,8 @@ watch(isEditorOpen, (open, wasOpen) => {
     max-width: none !important;
     width: auto !important;
     border-right: none;
-    padding-right: 0;
-    flex: 1; /* when shown and no note selected */
+    padding: 0;
+    flex: 1;
     min-height: 0;
     padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   }
@@ -668,14 +855,13 @@ watch(isEditorOpen, (open, wasOpen) => {
     background: var(--color-bg-card);
   }
 
-  .section-label {
+  .notes-grid:not(.flat-list) .section-label {
     line-height: 1rem;
-    padding: 0;
-    margin-bottom: calc(-1 * var(--spacing-xs));
+    padding: 4px 15px 0;
   }
 
   .note-card + .section-label {
-    margin-top: var(--spacing-xs);
+    margin-top: 6px;
   }
 
   .editor-pane.mobile-editing {
@@ -693,13 +879,28 @@ watch(isEditorOpen, (open, wasOpen) => {
   }
 
   .note-card-open:not(.note-card-readonly) .note-card-header {
-    padding-right: 34px;
+    padding-right: 36px;
+  }
+
+  .note-card-readonly {
+    padding-bottom: 6px;
+  }
+
+  .note-card-readonly .note-card-header {
+    padding-right: 0;
+  }
+
+  .note-actions.trash-actions {
+    position: static;
+    justify-content: flex-end;
+    padding: 2px 10px 8px;
+    gap: 6px;
   }
 
   .note-more summary {
     position: absolute;
-    top: 4px;
-    right: 4px;
+    top: 2px;
+    right: 2px;
     width: 44px;
     height: 44px;
     list-style: none;
@@ -717,18 +918,18 @@ watch(isEditorOpen, (open, wasOpen) => {
   .note-more-actions {
     display: flex;
     justify-content: flex-end;
-    gap: var(--spacing-xs);
-    padding: 0 var(--spacing-sm) var(--spacing-xs);
+    gap: 6px;
+    padding: 0 10px 8px;
   }
 
   .note-more-actions .btn {
-    min-height: 44px;
+    min-height: 40px;
   }
 
   .note-actions {
-    top: var(--spacing-sm);
-    right: var(--spacing-sm);
-    gap: var(--spacing-sm);
+    top: 8px;
+    right: 8px;
+    gap: 6px;
   }
 
   .desktop-only {
@@ -745,11 +946,24 @@ watch(isEditorOpen, (open, wasOpen) => {
     gap: 0;
   }
 
+  .notes-list-pane {
+    padding: 12px;
+  }
+
+  .notes-list-pane.flat-list-pane {
+    padding: 0;
+    background: var(--color-bg-card);
+  }
+
+  .flat-list-pane .trash-list-actions {
+    padding: 10px 12px 6px;
+  }
+
   .pane-resizer {
     display: block;
     position: absolute;
     inset: 0 auto 0 var(--notes-list-width);
-    width: 12px;
+    width: 10px;
     transform: translateX(-50%);
     cursor: col-resize;
     z-index: 10;
@@ -761,6 +975,7 @@ watch(isEditorOpen, (open, wasOpen) => {
     inset: 0 auto 0 50%;
     width: 1px;
     background: var(--color-border-light);
+    transition: background-color var(--transition-fast), width var(--transition-fast);
   }
 
   .pane-resizer:hover::before,
@@ -770,42 +985,61 @@ watch(isEditorOpen, (open, wasOpen) => {
     background: var(--color-accent);
   }
 
-  .notes-list-pane.flat-list-pane {
-    padding-inline-end: 0;
+  .note-card-open {
+    padding-bottom: 10px;
   }
 
-  .flat-list-pane .trash-list-actions {
-    padding-inline: var(--spacing-md);
-  }
-
-  .note-card-open:not(.note-card-readonly) .note-card-header {
+  .note-card-header {
     padding-right: 0;
   }
 
-  .note-card-open:not(.note-card-readonly) {
-    padding-bottom: var(--spacing-sm);
+  .note-card-footer {
+    min-height: 28px;
   }
 
-  .note-card-open:not(.note-card-readonly) .note-card-footer {
-    min-height: 30px;
+  .note-card-readonly .note-card-footer {
     padding-right: 68px;
   }
 
-  .note-actions.desktop-only {
-    top: auto;
-    bottom: var(--spacing-sm);
+  .note-card:hover .note-card-open:not(.note-card-readonly) .note-time,
+  .note-card:focus-within .note-card-open:not(.note-card-readonly) .note-time {
+    opacity: 0;
   }
 
-  .note-actions.desktop-only .btn {
-    width: 30px;
-    height: 30px;
+  .note-actions.desktop-only,
+  .note-actions.trash-actions {
+    top: auto;
+    bottom: 10px;
+    right: 8px;
+  }
+
+  .note-actions.desktop-only {
+    padding-left: 6px;
+    border-radius: 6px;
+    background: var(--color-bg-card);
+  }
+
+  .note-card.selected .note-actions.desktop-only {
+    background: var(--color-accent-light);
+  }
+
+  .flat-list .note-card:hover .note-actions.desktop-only {
+    background: var(--color-bg-hover);
+  }
+
+  .flat-list .note-card.selected .note-actions.desktop-only {
+    background: var(--color-accent-light);
+  }
+
+  .note-actions.desktop-only .btn,
+  .note-actions.trash-actions .btn {
+    width: 28px;
+    height: 28px;
     padding: 0;
   }
 
   .editor-pane {
-    padding-top: var(--spacing-md);
-    padding-right: var(--spacing-md);
-    padding-left: var(--spacing-md);
+    padding: 0;
   }
 
   .mobile-only {

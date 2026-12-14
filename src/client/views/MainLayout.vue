@@ -10,25 +10,27 @@
     <aside class="sidebar" :class="{ open: sidebarOpen }" :inert="!sidebarOpen">
       <div class="sidebar-header">
         <div class="sidebar-brand">
-          <NotebookPen class="sidebar-logo" :size="24" aria-hidden="true" />
+          <span class="sidebar-logo-badge" aria-hidden="true">
+            <NotebookPen :size="18" :stroke-width="1.75" />
+          </span>
           <span class="sidebar-app-name">Simple Notes</span>
         </div>
       </div>
 
       <nav class="sidebar-nav">
         <router-link to="/" class="nav-item" :class="{ active: isHome }" @click="selectHome">
-          <Home class="nav-icon" :size="18" aria-hidden="true" />
+          <Home class="nav-icon" :size="17" :stroke-width="1.75" aria-hidden="true" />
           <span class="nav-text">首页</span>
         </router-link>
 
         <div class="notebooks-divider">
-          <span>笔记本</span>
+          <span class="notebooks-divider-label">笔记本</span>
           <div class="notebooks-divider-actions">
             <button type="button" class="nav-manage-icon" @click="openNotebookModal" title="新建笔记本" aria-label="新建笔记本">
-              <Plus :size="17" aria-hidden="true" />
+              <Plus :size="15" :stroke-width="1.75" aria-hidden="true" />
             </button>
             <router-link to="/categories" class="nav-manage-icon" @click="closeSidebar" title="管理笔记本与分类">
-              <FolderCog :size="17" aria-hidden="true" />
+              <FolderCog :size="15" :stroke-width="1.75" aria-hidden="true" />
               <span class="sr-only">管理笔记本与分类</span>
             </router-link>
           </div>
@@ -42,7 +44,7 @@
               :class="{ active: route.params.id === notebook.id && route.name === 'Notebook' }"
               @click="selectNotebook(notebook)"
             >
-              <Folder class="nav-icon" :size="18" aria-hidden="true" />
+              <Folder class="nav-icon" :size="17" :stroke-width="1.75" aria-hidden="true" />
               <span class="nav-text">{{ notebook.name }}</span>
             </router-link>
             <button
@@ -52,7 +54,7 @@
               :aria-expanded="isNotebookExpanded(notebook)"
               :aria-label="`${isNotebookExpanded(notebook) ? '收起' : '展开'}${notebook.name}分类`"
             >
-              <ChevronRight class="nav-arrow" :class="{ expanded: isNotebookExpanded(notebook) }" :size="15" aria-hidden="true" />
+              <ChevronRight class="nav-arrow" :class="{ expanded: isNotebookExpanded(notebook) }" :size="14" :stroke-width="1.75" aria-hidden="true" />
             </button>
           </div>
           <div v-if="isNotebookExpanded(notebook)" class="nav-sub-list">
@@ -64,7 +66,8 @@
               :class="{ active: route.params.id === cat.id && route.name === 'Category' }"
               @click="closeSidebar"
             >
-              <span>{{ cat.name }}</span>
+              <span class="nav-sub-name">{{ cat.name }}</span>
+              <span v-if="cat.noteCount > 0" class="nav-count tabular-nums">{{ cat.noteCount }}</span>
             </router-link>
           </div>
         </div>
@@ -73,11 +76,11 @@
         <div class="nav-section tags-section">
           <div class="nav-section-heading">
             <button type="button" class="nav-section-header" @click="showTags = !showTags" :aria-expanded="showTags">
-              <Tags class="nav-icon" :size="18" aria-hidden="true" />
+              <Tags class="nav-icon" :size="17" :stroke-width="1.75" aria-hidden="true" />
               <span class="nav-text">标签</span>
             </button>
             <router-link to="/tags" class="nav-manage-icon" @click="closeSidebar" title="管理标签">
-              <Tag :size="17" aria-hidden="true" />
+              <Tag :size="15" :stroke-width="1.75" aria-hidden="true" />
               <span class="sr-only">管理标签</span>
             </router-link>
           </div>
@@ -90,19 +93,21 @@
               :class="{ active: route.params.id === tag.id && route.name === 'Tag' }"
               @click="closeSidebar"
             >
-              <span># {{ tag.name }}</span>
-              <span class="nav-count">{{ tag.noteCount }}</span>
+              <span class="nav-sub-name"><span class="tag-hash">#</span>{{ tag.name }}</span>
+              <span class="nav-count tabular-nums">{{ tag.noteCount }}</span>
             </router-link>
           </div>
         </div>
 
+        <div class="nav-divider"></div>
+
         <router-link to="/trash" class="nav-item" :class="{ active: route.name === 'Trash' }" @click="closeSidebar">
-          <Trash2 class="nav-icon" :size="18" aria-hidden="true" />
+          <Trash2 class="nav-icon" :size="17" :stroke-width="1.75" aria-hidden="true" />
           <span class="nav-text">回收站</span>
         </router-link>
 
         <router-link to="/settings" class="nav-item" :class="{ active: route.name === 'Settings' }" @click="closeSidebar">
-          <Settings class="nav-icon" :size="18" aria-hidden="true" />
+          <Settings class="nav-icon" :size="17" :stroke-width="1.75" aria-hidden="true" />
           <span class="nav-text">设置</span>
         </router-link>
       </nav>
@@ -117,17 +122,17 @@
           </div>
         </router-link>
         <button v-if="authStore.isAdmin" class="btn btn-ghost btn-icon" @click="$router.push('/admin/users'); closeSidebar()" title="用户管理" aria-label="用户管理">
-          <Users :size="18" aria-hidden="true" />
+          <Users :size="17" :stroke-width="1.75" aria-hidden="true" />
         </button>
       </div>
     </aside>
 
     <!-- Main Content -->
     <main class="main-content">
-      <!-- Top Bar -->
+      <!-- Top Bar (hidden on mobile during note editing) -->
       <header class="top-bar" :class="{ 'mobile-hidden': isMobileEditing }">
         <button class="btn btn-ghost btn-icon hamburger" @click="sidebarOpen = !sidebarOpen" aria-label="打开导航" :aria-expanded="sidebarOpen">
-          <Menu :size="21" aria-hidden="true" />
+          <Menu :size="19" :stroke-width="1.75" aria-hidden="true" />
         </button>
 
         <span class="topbar-title" :class="{ 'mobile-only': sidebarOpen && !sidebarDrawer }" :title="workspaceTitle">
@@ -136,7 +141,7 @@
 
         <!-- Desktop: search bar -->
         <div class="search-bar desktop-only">
-          <Search class="search-icon" :size="16" aria-hidden="true" />
+          <Search class="search-icon" :size="15" :stroke-width="1.75" aria-hidden="true" />
           <input
             v-model="searchQuery"
             type="search"
@@ -145,26 +150,26 @@
             @keydown.enter="doSearch"
           />
           <button v-if="searchQuery" type="button" class="search-clear" @click="clearSearch" aria-label="清除搜索">
-            <X :size="15" aria-hidden="true" />
+            <X :size="14" :stroke-width="1.75" aria-hidden="true" />
           </button>
         </div>
 
         <div class="topbar-actions">
           <button class="btn btn-ghost btn-icon topbar-search-btn mobile-only" @click="toggleMobileSearch()" aria-label="搜索笔记" :aria-expanded="mobileSearchOpen">
-            <Search :size="20" aria-hidden="true" />
+            <Search :size="19" :stroke-width="1.75" aria-hidden="true" />
           </button>
           <NoteListStyleMenu v-if="isNotesWorkspace" />
-          <router-link :to="newNoteTarget" class="btn btn-primary btn-sm desktop-only">
-            <Plus :size="17" aria-hidden="true" />
+          <router-link :to="newNoteTarget" class="btn btn-primary btn-sm desktop-only topbar-new-btn">
+            <Plus :size="16" :stroke-width="2" aria-hidden="true" />
             新建笔记
           </router-link>
         </div>
       </header>
 
-      <!-- Mobile search dropdown -->
-      <div v-if="mobileSearchOpen" class="mobile-search-bar mobile-only">
+      <!-- Mobile search dropdown (also hidden during note editing) -->
+      <div v-if="mobileSearchOpen && !isMobileEditing" class="mobile-search-bar mobile-only">
         <div class="search-bar">
-          <Search class="search-icon" :size="16" aria-hidden="true" />
+          <Search class="search-icon" :size="15" :stroke-width="1.75" aria-hidden="true" />
           <input
             v-model="searchQuery"
             type="search"
@@ -176,7 +181,7 @@
             @keydown.enter="submitMobileSearch"
           />
           <button v-if="searchQuery" type="button" class="search-clear" @click="clearSearch" aria-label="清除搜索">
-            <X :size="15" aria-hidden="true" />
+            <X :size="14" :stroke-width="1.75" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -191,11 +196,11 @@
       </div>
     </main>
 
-    <!-- FAB for mobile -->
+    <!-- FAB for mobile (only shown in note workspace list) -->
     <button
       ref="fabRef"
       type="button"
-      v-show="!isMobileEditing"
+      v-show="isNotesWorkspace && !isMobileEditing"
       class="fab mobile-only"
       :class="{ 'fab-dragging': fabDragging }"
       :style="fabStyle"
@@ -204,7 +209,7 @@
       @pointerdown="startFabDrag"
       @click="handleFabClick"
     >
-      <Plus :size="28" aria-hidden="true" />
+      <Plus :size="26" :stroke-width="2" aria-hidden="true" />
     </button>
 
     <div v-if="showNotebookModal" class="modal-overlay" @click.self="closeNotebookModal">
@@ -212,7 +217,7 @@
         <div class="modal-header">
           <h2 id="new-notebook-title" class="modal-title">新建笔记本</h2>
           <button class="btn btn-ghost btn-icon" @click="closeNotebookModal" aria-label="关闭">
-            <X :size="18" aria-hidden="true" />
+            <X :size="18" :stroke-width="1.75" aria-hidden="true" />
           </button>
         </div>
         <div class="form-group">
@@ -463,7 +468,6 @@ function clearSearch() {
   if (route.name === 'Search') void router.push({ name: 'Home' });
 }
 
-// Handle window resize
 function onResize() {
   updateFabPosition();
 }
@@ -500,8 +504,8 @@ function persistFabPosition(position: FabPosition) {
 
 function clampFabPosition(position: FabPosition): FabPosition {
   const element = getFabElement();
-  const width = element?.offsetWidth || 56;
-  const height = element?.offsetHeight || 56;
+  const width = element?.offsetWidth || 54;
+  const height = element?.offsetHeight || 54;
   const viewport = window.visualViewport;
   const viewportLeft = viewport?.offsetLeft || 0;
   const viewportTop = viewport?.offsetTop || 0;
@@ -653,6 +657,12 @@ onBeforeUnmount(() => {
   removeFabDragListeners();
 });
 
+watch(isMobileEditing, (editing) => {
+  if (editing && mobileSearchOpen.value) {
+    toggleMobileSearch(false);
+  }
+});
+
 watch(
   () => route.fullPath,
   (_path, previousPath) => {
@@ -689,49 +699,68 @@ watch(
   min-width: var(--sidebar-width);
   height: 100%;
   background: var(--color-bg-sidebar);
+  border-right: 1px solid var(--color-border-light);
   display: flex;
   flex-direction: column;
-  transition: transform var(--transition-slow);
+  transition: transform var(--transition-slow), margin-left var(--transition-slow);
   z-index: 200;
-  overflow-y: auto;
+  overflow: hidden;
 }
 
 .sidebar-header {
-  padding: var(--spacing-lg) var(--spacing-md) var(--spacing-md);
+  flex-shrink: 0;
+  height: var(--topbar-height);
+  min-height: var(--topbar-height);
+  padding: 0 var(--spacing-md);
+  border-bottom: 1px solid var(--color-border-light);
+  display: flex;
+  align-items: center;
 }
 
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: 10px;
 }
 
-.sidebar-logo {
+.sidebar-logo-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-light);
   color: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
 .sidebar-app-name {
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-md);
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--color-text-primary);
 }
 
 .sidebar-nav {
+  --sidebar-trail-inset: 4px;
+  --sidebar-trail-size: 28px;
   flex: 1;
-  padding: var(--spacing-sm) var(--spacing-sm);
+  min-height: 0;
+  padding: 12px 10px;
+  overflow-y: auto;
 }
 
 .nav-item {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
-  padding: 10px 14px 10px 16px;
-  border-radius: 0;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
   color: var(--color-text-sidebar);
   font-size: var(--font-size-sm);
-  transition: all var(--transition-fast);
-  margin: 0 calc(-1 * var(--spacing-sm)) 2px;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+  margin-bottom: 2px;
   text-decoration: none;
 }
 
@@ -747,46 +776,53 @@ watch(
 }
 
 .nav-icon {
-  width: 24px;
   flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.nav-item.active .nav-icon,
+.nav-section-heading.active .nav-icon {
+  opacity: 1;
+}
+
+.nav-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .nav-section {
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .notebooks-divider {
+  margin: 14px 0 4px;
+  padding: 0 var(--sidebar-trail-inset) 0 12px;
   min-height: 28px;
-  margin: var(--spacing-sm) calc(-1 * var(--spacing-sm)) 4px;
-  padding: 0 var(--spacing-sm) 0 var(--spacing-md);
-  border-radius: 0;
-  background: var(--color-bg-hover);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
+.notebooks-divider-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
 .notebooks-divider-actions {
   display: flex;
   align-items: center;
-}
-
-.notebooks-divider .nav-manage-icon {
-  flex-basis: 36px;
-  width: 36px;
-  height: 28px;
+  gap: 2px;
 }
 
 .nav-section-heading {
   display: flex;
   align-items: center;
-  margin: 0 calc(-1 * var(--spacing-sm));
-  padding-right: var(--spacing-sm);
-  border-radius: 0;
-  transition: background var(--transition-fast);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .nav-section-heading:hover {
@@ -800,54 +836,55 @@ watch(
 
 .nav-section-header {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
-  padding: 10px 14px 10px 16px;
+  gap: 10px;
+  padding: 8px 6px 8px 12px;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text-sidebar);
   font-size: var(--font-size-sm);
   font-family: var(--font-family);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: color var(--transition-fast);
   text-align: left;
+  text-decoration: none;
 }
 
 .nav-section-header:hover {
-  background: transparent;
   color: var(--color-text-primary);
 }
 
 .nav-section-heading.active .notebook-link {
-  background: transparent;
   color: var(--color-text-sidebar-active);
   font-weight: 500;
 }
 
 .notebook-toggle {
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
+  flex: 0 0 var(--sidebar-trail-size);
+  width: var(--sidebar-trail-size);
+  height: var(--sidebar-trail-size);
+  margin-right: var(--sidebar-trail-inset);
   padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 6px;
   background: transparent;
-  color: var(--color-text-sidebar);
+  color: var(--color-text-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .notebook-toggle:hover {
-  background: transparent;
   color: var(--color-text-primary);
 }
 
-.notebook-toggle .nav-arrow {
-  margin-left: 0;
+.nav-arrow {
+  transition: transform var(--transition-fast);
 }
 
 .nav-arrow.expanded {
@@ -855,49 +892,66 @@ watch(
 }
 
 .nav-manage-icon {
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
-  opacity: 0.5;
-  transition: opacity var(--transition-fast);
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-sm);
+  flex: 0 0 var(--sidebar-trail-size);
+  width: var(--sidebar-trail-size);
+  height: var(--sidebar-trail-size);
   border: 0;
   padding: 0;
+  border-radius: 6px;
   background: transparent;
-  color: inherit;
+  color: var(--color-text-muted);
   font: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .nav-manage-icon:hover {
-  opacity: 1;
-  background: transparent;
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
 }
 
-.nav-arrow {
-  margin-left: auto;
-  transition: transform var(--transition-fast);
+.tags-section {
+  margin-top: 10px;
+}
+
+.tags-section .nav-manage-icon {
+  margin-right: var(--sidebar-trail-inset);
 }
 
 .nav-sub-list {
-  padding-left: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 2px 0 6px;
 }
 
 .nav-sub-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 0 calc(-1 * var(--spacing-sm)) 1px calc(-1 * var(--spacing-lg) - var(--spacing-sm));
-  padding: 8px var(--spacing-sm) 8px 48px;
-  border-radius: 0;
+  gap: 8px;
+  padding: 6px var(--sidebar-trail-inset) 6px 39px;
+  border-radius: var(--radius-sm);
   color: var(--color-text-sidebar);
   font-size: var(--font-size-xs);
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
   text-decoration: none;
+}
+
+.nav-sub-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag-hash {
+  color: var(--color-text-muted);
+  margin-right: 3px;
 }
 
 .nav-sub-item:hover:not(.active) {
@@ -911,45 +965,53 @@ watch(
   font-weight: 500;
 }
 
-.tags-section .nav-count {
-  margin-right: 10px;
+.nav-sub-item.active .tag-hash {
+  color: var(--color-text-sidebar-active);
 }
 
 .nav-count {
+  min-width: var(--sidebar-trail-size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 11px;
-  background: var(--color-bg-hover);
-  color: var(--color-text-secondary);
-  padding: 1px 7px;
-  border-radius: var(--radius-full);
+  line-height: 1;
+  color: var(--color-text-muted);
+  padding: 0;
+  flex-shrink: 0;
 }
 
-.manage-link {
-  opacity: 0.6;
-  font-size: var(--font-size-xs);
+.nav-sub-item.active .nav-count {
+  color: var(--color-text-sidebar-active);
 }
 
-.manage-link:hover {
-  opacity: 1;
+.nav-divider {
+  height: 1px;
+  background: var(--color-border-light);
+  margin: 12px 8px;
 }
 
 /* Sidebar Footer */
 .sidebar-footer {
-  padding: var(--spacing-md);
+  flex-shrink: 0;
+  padding: 10px 10px;
+  padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--color-border-light);
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: 6px;
 }
 
 .user-info {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: 10px;
   flex: 1;
+  min-width: 0;
   text-decoration: none;
-  padding: var(--spacing-sm);
-  border-radius: var(--radius-md);
-  transition: background var(--transition-fast);
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--transition-fast);
 }
 
 .user-info:hover {
@@ -957,8 +1019,8 @@ watch(
 }
 
 .user-avatar {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-full);
   background: var(--color-accent);
   color: var(--color-on-accent);
@@ -966,7 +1028,8 @@ watch(
   align-items: center;
   justify-content: center;
   font-weight: 600;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
+  flex-shrink: 0;
 }
 
 .user-details {
@@ -978,14 +1041,16 @@ watch(
   color: var(--color-text-primary);
   font-size: var(--font-size-sm);
   font-weight: 500;
+  line-height: 1.3;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .user-role {
-  color: var(--color-text-sidebar);
-  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-size: 11px;
+  line-height: 1.3;
 }
 
 /* Main Content */
@@ -998,10 +1063,13 @@ watch(
 }
 
 .top-bar {
+  flex-shrink: 0;
+  height: var(--topbar-height);
+  min-height: var(--topbar-height);
   display: flex;
   align-items: center;
-  gap: var(--spacing-md);
-  padding: var(--spacing-md) var(--spacing-lg);
+  gap: 12px;
+  padding: 0 var(--spacing-md);
   background: var(--color-bg-secondary);
   border-bottom: 1px solid var(--color-border-light);
 }
@@ -1010,32 +1078,11 @@ watch(
   flex-shrink: 0;
 }
 
-.notes-workspace {
-  --notes-toolbar-inset: 11px;
-}
-
-.flat-list-workspace {
-  --notes-toolbar-inset: 2px;
-}
-
-.notes-workspace .top-bar,
-.notes-workspace .mobile-search-bar {
-  padding-inline-start: var(--notes-toolbar-inset);
-}
-
-.notes-workspace .top-bar {
-  gap: var(--spacing-sm);
-}
-
-.notes-workspace .hamburger {
-  width: 44px;
-  height: 44px;
-}
-
 .topbar-title {
   min-width: 0;
   max-width: min(24vw, 15rem);
   color: var(--color-text-primary);
+  font-size: var(--font-size-md);
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -1050,12 +1097,19 @@ watch(
   margin-inline-start: auto;
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: 8px;
   flex-shrink: 0;
+}
+
+.topbar-new-btn {
+  height: 36px;
+  padding: 0 14px;
+  font-size: var(--font-size-sm);
 }
 
 .content-area {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: var(--spacing-lg);
 }
@@ -1063,7 +1117,9 @@ watch(
 .sidebar-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--color-bg-modal);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
   z-index: 150;
 }
 
@@ -1075,6 +1131,7 @@ watch(
   position: fixed;
   inset: 0 auto 0 0;
   transform: translateX(-100%);
+  box-shadow: 0 0 36px var(--color-shadow-lg);
 }
 
 .sidebar-drawer .sidebar.open {
@@ -1084,15 +1141,16 @@ watch(
 /* Responsive */
 @media (min-width: 769px) {
   .content-area.workspace-content {
-    padding: 0 0 var(--spacing-md) var(--spacing-sm);
-  }
-
-  .content-area.flat-list-layout {
-    padding-inline-start: 0;
+    padding: 0;
+    overflow: hidden;
   }
 }
 
 @media (max-width: 768px) {
+  .sidebar-nav {
+    --sidebar-trail-size: 40px;
+  }
+
   .nav-item,
   .nav-section-header,
   .nav-sub-item {
@@ -1100,57 +1158,23 @@ watch(
   }
 
   .notebooks-divider {
-    min-height: 44px;
-    margin: 2px calc(-1 * var(--spacing-sm));
-    padding-right: var(--spacing-sm);
-    position: relative;
-    background: transparent;
+    min-height: 40px;
   }
 
-  .notebooks-divider::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    height: 28px;
-    transform: translateY(-50%);
-    background: var(--color-bg-hover);
-  }
-
-  .notebooks-divider > span,
-  .notebooks-divider-actions {
-    position: relative;
-    z-index: 1;
-  }
-
-  .notebook-toggle {
-    flex-basis: 44px;
-    width: 44px;
-    height: 44px;
-  }
-
-  .notebooks-divider .nav-manage-icon {
-    flex-basis: 44px;
-    width: 44px;
-    height: 44px;
-  }
-
-  .nav-manage-icon {
-    flex-basis: 44px;
-    width: 44px;
-    height: 44px;
+  .sidebar-footer {
+    padding-inline: 12px;
   }
 
   .content-area {
-    padding: var(--spacing-sm) var(--spacing-md);
+    padding: var(--spacing-md);
+    padding-bottom: calc(var(--spacing-lg) + env(safe-area-inset-bottom, 0px));
     background: var(--color-bg-primary);
     display: flex;
     flex-direction: column;
   }
 
   .content-area.workspace-content {
-    padding-inline: var(--spacing-sm);
+    padding: 10px;
     min-height: 0;
     overflow: hidden;
   }
@@ -1169,14 +1193,18 @@ watch(
   }
 
   .top-bar {
-    gap: var(--spacing-sm);
-    padding: var(--spacing-sm) var(--spacing-md);
+    gap: 8px;
+    padding: 0 10px;
+  }
+
+  .topbar-actions {
+    gap: 2px;
   }
 
   .topbar-title {
     flex: 1;
     max-width: none;
-    font-size: var(--font-size-lg);
+    font-size: var(--font-size-md);
     font-weight: 700;
   }
 
@@ -1187,7 +1215,8 @@ watch(
   }
 
   .mobile-search-bar {
-    padding: var(--spacing-xs) var(--spacing-md) var(--spacing-sm);
+    flex-shrink: 0;
+    padding: 8px 10px 10px;
     background: var(--color-bg-secondary);
     border-bottom: 1px solid var(--color-border-light);
   }

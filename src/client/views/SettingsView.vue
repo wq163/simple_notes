@@ -1,34 +1,41 @@
 <template>
-  <div class="settings-view">
+  <div class="settings-view manage-container-narrow">
     <div class="page-header">
-      <h1 class="page-title">设置</h1>
+      <div>
+        <h1 class="page-title">设置</h1>
+        <p class="page-subtitle">外观偏好、排版字号与数据备份管理</p>
+      </div>
     </div>
 
     <div class="settings-sections">
-      <!-- Theme -->
+      <!-- Appearance -->
       <div class="settings-card card">
-        <h3 class="settings-section-title">外观</h3>
+        <h2 class="settings-section-title">外观与排版</h2>
 
         <div class="setting-item">
           <div class="setting-label">
-            <span class="setting-name">主题</span>
-            <span class="setting-desc">切换浅色/深色模式</span>
+            <span class="setting-name">主题模式</span>
+            <span class="setting-desc">切换浅色或深色界面</span>
           </div>
-          <div class="theme-toggle">
+          <div class="segmented-control">
             <button
-              class="theme-btn" :class="{ active: settingsStore.theme === 'light' }"
+              type="button"
+              class="segmented-btn"
+              :class="{ active: settingsStore.theme === 'light' }"
               :aria-pressed="settingsStore.theme === 'light'"
               @click="updateTheme('light')"
             >
-              <Sun :size="16" aria-hidden="true" />
+              <Sun :size="15" :stroke-width="1.75" aria-hidden="true" />
               浅色
             </button>
             <button
-              class="theme-btn" :class="{ active: settingsStore.theme === 'dark' }"
+              type="button"
+              class="segmented-btn"
+              :class="{ active: settingsStore.theme === 'dark' }"
               :aria-pressed="settingsStore.theme === 'dark'"
               @click="updateTheme('dark')"
             >
-              <Moon :size="16" aria-hidden="true" />
+              <Moon :size="15" :stroke-width="1.75" aria-hidden="true" />
               深色
             </button>
           </div>
@@ -36,65 +43,81 @@
 
         <div class="setting-item">
           <div class="setting-label">
-            <span class="setting-name">字体大小</span>
-            <span class="setting-desc">{{ settingsStore.fontSize }}px</span>
+            <span class="setting-name">笔记列表样式</span>
+            <span class="setting-desc">工作区左侧列表展示风格</span>
           </div>
-          <input
-            aria-label="字体大小"
-            type="range"
-            :value="settingsStore.fontSize"
-            min="12" max="24" step="1"
-            class="range-input"
-            @input="updateFontSize($event)"
-          />
+          <div class="segmented-control">
+            <button
+              type="button"
+              class="segmented-btn"
+              :class="{ active: settingsStore.noteListStyle === 'cards' }"
+              :aria-pressed="settingsStore.noteListStyle === 'cards'"
+              @click="settingsStore.setNoteListStyle('cards')"
+            >
+              <LayoutList :size="15" :stroke-width="1.75" aria-hidden="true" />
+              卡片
+            </button>
+            <button
+              type="button"
+              class="segmented-btn"
+              :class="{ active: settingsStore.noteListStyle === 'flat' }"
+              :aria-pressed="settingsStore.noteListStyle === 'flat'"
+              @click="settingsStore.setNoteListStyle('flat')"
+            >
+              <List :size="15" :stroke-width="1.75" aria-hidden="true" />
+              分隔线
+            </button>
+          </div>
         </div>
 
         <div class="setting-item">
           <div class="setting-label">
-            <span class="setting-name">默认编辑器模式</span>
-            <span class="setting-desc">新建笔记时的默认模式</span>
+            <span class="setting-name">基础字号</span>
+            <span class="setting-desc">影响正文与界面的全局文字大小</span>
           </div>
-          <select
-            aria-label="默认编辑器模式"
-            :value="settingsStore.defaultEditorMode"
-            class="form-input select-sm"
-            @change="updateEditorMode($event)"
-          >
-            <option value="edit">编辑</option>
-            <option value="preview">预览</option>
-          </select>
+          <div class="font-size-control">
+            <input
+              aria-label="字体大小"
+              type="range"
+              :value="settingsStore.fontSize"
+              min="12" max="24" step="1"
+              class="range-input"
+              @input="updateFontSize($event)"
+            />
+            <span class="font-size-pill tabular-nums">{{ settingsStore.fontSize }}px</span>
+          </div>
         </div>
       </div>
 
       <!-- Data -->
       <div class="settings-card card">
-        <h3 class="settings-section-title">数据</h3>
+        <h2 class="settings-section-title">数据与备份</h2>
 
         <div class="setting-item">
           <div class="setting-label">
             <span class="setting-name">导出数据</span>
-            <span class="setting-desc">将所有笔记和附件导出为 ZIP 文件</span>
+            <span class="setting-desc">将所有笔记与附件打包导出为 ZIP 文件</span>
           </div>
           <button class="btn btn-secondary btn-sm" @click="exportData" :disabled="exporting">
-            <Download :size="16" aria-hidden="true" />
-            {{ exporting ? '导出中...' : '导出' }}
+            <Download :size="15" :stroke-width="1.75" aria-hidden="true" />
+            {{ exporting ? '导出中...' : '导出 ZIP' }}
           </button>
         </div>
 
         <!-- Remote Backup (Admin Only) -->
         <div v-if="authStore.isAdmin" class="setting-item">
           <div class="setting-label">
-            <span class="setting-name">远程备份</span>
-            <span class="setting-desc">将整个数据目录备份到 S3 兼容对象存储</span>
+            <span class="setting-name">S3 远程备份</span>
+            <span class="setting-desc">将整个数据目录备份至 S3 兼容对象存储</span>
           </div>
           <div class="setting-actions">
-            <button class="btn btn-ghost btn-sm" @click="openBackupConfig">
-              <Settings :size="16" aria-hidden="true" />
+            <button class="btn btn-secondary btn-sm" @click="openBackupConfig">
+              <Settings :size="15" :stroke-width="1.75" aria-hidden="true" />
               配置
             </button>
             <button class="btn btn-primary btn-sm" @click="runBackup" :disabled="backingUp">
-              <CloudUpload :size="16" aria-hidden="true" />
-              {{ backingUp ? '备份中...' : '备份' }}
+              <CloudUpload :size="15" :stroke-width="1.75" aria-hidden="true" />
+              {{ backingUp ? '备份中...' : '立即备份' }}
             </button>
           </div>
         </div>
@@ -104,51 +127,51 @@
     <!-- S3 Config Modal -->
     <div v-if="showS3Modal" class="modal-overlay" @click.self="closeS3Modal">
       <div ref="dialogRef" class="modal-content s3-modal" role="dialog" aria-modal="true" aria-labelledby="s3-dialog-title" tabindex="-1">
-        <div class="modal-header s3-modal-header">
+        <div class="modal-header">
           <h3 id="s3-dialog-title" class="modal-title">S3 备份配置</h3>
           <button class="btn btn-ghost btn-icon" @click="closeS3Modal" aria-label="关闭">
-            <X :size="18" aria-hidden="true" />
+            <X :size="18" :stroke-width="1.75" aria-hidden="true" />
           </button>
         </div>
-        <div class="modal-body">
+        <div class="s3-modal-body">
           <div class="form-group">
             <label class="form-label" for="s3-endpoint">S3 Endpoint</label>
-            <input id="s3-endpoint" v-model="s3Form.s3Endpoint" class="form-input" placeholder="https://s3.amazonaws.com" data-autofocus />
+            <input id="s3-endpoint" v-model="s3Form.s3Endpoint" class="form-input font-mono" placeholder="https://s3.amazonaws.com" data-autofocus />
           </div>
           <div class="form-group">
             <label class="form-label" for="s3-region">Region</label>
-            <input id="s3-region" v-model="s3Form.s3Region" class="form-input" placeholder="us-east-1" />
+            <input id="s3-region" v-model="s3Form.s3Region" class="form-input font-mono" placeholder="us-east-1" />
           </div>
           <div class="form-group">
             <label class="form-label" for="s3-bucket">Bucket</label>
-            <input id="s3-bucket" v-model="s3Form.s3Bucket" class="form-input" placeholder="my-notes-backup" />
+            <input id="s3-bucket" v-model="s3Form.s3Bucket" class="form-input font-mono" placeholder="my-notes-backup" />
           </div>
           <div class="form-group">
             <label class="form-label" for="s3-access-key">Access Key</label>
-            <input id="s3-access-key" v-model="s3Form.s3AccessKey" class="form-input" placeholder="AKIAIOSFODNN7EXAMPLE" />
+            <input id="s3-access-key" v-model="s3Form.s3AccessKey" class="form-input font-mono" placeholder="AKIAIOSFODNN7EXAMPLE" />
           </div>
           <div class="form-group">
             <label class="form-label" for="s3-secret-key">Secret Key</label>
-            <input id="s3-secret-key" v-model="s3Form.s3SecretKey" type="password" class="form-input" placeholder="输入新密钥或保留 ****" />
+            <input id="s3-secret-key" v-model="s3Form.s3SecretKey" type="password" class="form-input font-mono" placeholder="输入新密钥或保留 ****" />
           </div>
           <div class="form-row">
             <div class="form-group form-group-half">
               <label class="form-label" for="s3-path-prefix">路径前缀</label>
-              <input id="s3-path-prefix" v-model="s3Form.s3PathPrefix" class="form-input" placeholder="notes-backup" />
+              <input id="s3-path-prefix" v-model="s3Form.s3PathPrefix" class="form-input font-mono" placeholder="notes-backup" />
             </div>
             <div class="form-group form-group-half">
               <label class="form-label" for="s3-retention-count">保留数量</label>
-              <input id="s3-retention-count" v-model.number="s3Form.retentionCount" type="number" min="1" max="100" class="form-input" />
+              <input id="s3-retention-count" v-model.number="s3Form.retentionCount" type="number" min="1" max="100" class="form-input tabular-nums" />
             </div>
           </div>
         </div>
-        <div class="modal-footer">
+        <div class="modal-footer s3-modal-footer">
           <button class="btn btn-ghost btn-sm" @click="testS3Connection" :disabled="testingConnection">
-            <Link2 :size="16" aria-hidden="true" />
+            <Link2 :size="15" :stroke-width="1.75" aria-hidden="true" />
             {{ testingConnection ? '测试中...' : '测试连接（不保存）' }}
           </button>
           <div class="modal-footer-right">
-            <button class="btn btn-ghost btn-sm" @click="closeS3Modal">取消</button>
+            <button class="btn btn-secondary btn-sm" @click="closeS3Modal">取消</button>
             <button class="btn btn-primary btn-sm" @click="saveS3Config" :disabled="savingConfig">
               {{ savingConfig ? '保存中...' : '保存' }}
             </button>
@@ -161,15 +184,17 @@
 
 <script setup lang="ts">
 import { ref, inject } from 'vue';
-import { CloudUpload, Download, Link2, Moon, Settings, Sun, X } from '@lucide/vue';
+import { CloudUpload, Download, LayoutList, Link2, List, Moon, Settings, Sun, X } from '@lucide/vue';
 import { useSettingsStore } from '@/stores/settings';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/api';
 import { useModalFocus } from '@/composables/useModalFocus';
+import type { ConfirmFn } from '@/composables/useConfirm';
 
 const settingsStore = useSettingsStore();
 const authStore = useAuthStore();
 const showToast = inject<(msg: string, type: string) => void>('showToast')!;
+const confirmAction = inject<ConfirmFn>('confirmAction')!;
 const exporting = ref(false);
 
 // Backup state
@@ -208,15 +233,6 @@ async function updateFontSize(event: Event) {
   const value = parseInt((event.target as HTMLInputElement).value, 10);
   try {
     await settingsStore.updateSettings({ fontSize: value });
-  } catch {
-    showToast('设置保存失败', 'error');
-  }
-}
-
-async function updateEditorMode(event: Event) {
-  const value = (event.target as HTMLSelectElement).value as 'edit' | 'preview';
-  try {
-    await settingsStore.updateSettings({ defaultEditorMode: value });
   } catch {
     showToast('设置保存失败', 'error');
   }
@@ -311,7 +327,13 @@ async function testS3Connection() {
 }
 
 async function runBackup() {
-  if (!confirm('确定要执行远程备份吗？这将把整个数据目录打包上传到 S3。')) return;
+  const confirmed = await confirmAction({
+    title: '执行 S3 远程备份',
+    message: '将把整个数据目录打包上传到已配置的 S3 对象存储，并按保留策略清理旧备份。',
+    confirmText: '开始备份',
+    danger: false,
+  });
+  if (!confirmed) return;
   backingUp.value = true;
   try {
     const { data } = await api.post('/admin/backup/run');
@@ -329,19 +351,19 @@ async function runBackup() {
 .settings-sections {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-lg);
-  max-width: 640px;
+  gap: 16px;
 }
 
 .settings-card {
-  padding: var(--spacing-lg);
+  padding: 20px 22px;
 }
 
 .settings-section-title {
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
   font-weight: 600;
-  margin-bottom: var(--spacing-lg);
-  padding-bottom: var(--spacing-sm);
+  color: var(--color-text-primary);
+  margin-bottom: 0;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--color-border-light);
 }
 
@@ -349,8 +371,12 @@ async function runBackup() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--spacing-md) 0;
+  padding: 14px 0;
   gap: var(--spacing-md);
+}
+
+.setting-item:last-child {
+  padding-bottom: 0;
 }
 
 .setting-item + .setting-item {
@@ -359,12 +385,14 @@ async function runBackup() {
 
 .setting-label {
   flex: 1;
+  min-width: 0;
 }
 
 .setting-name {
   display: block;
   font-weight: 500;
   font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
 }
 
 .setting-desc {
@@ -376,41 +404,50 @@ async function runBackup() {
 
 .setting-actions {
   display: flex;
-  gap: var(--spacing-xs);
+  gap: 8px;
+  flex-shrink: 0;
 }
 
-.theme-toggle {
-  display: flex;
-  background: var(--color-bg-hover);
-  border-radius: var(--radius-md);
-  padding: 3px;
-}
-
-.theme-btn {
-  padding: 6px 14px;
-  border: none;
+.segmented-control {
+  display: inline-flex;
+  background: var(--color-bg-input);
+  border: 1px solid var(--color-border-light);
   border-radius: var(--radius-sm);
+  padding: 3px;
+  flex-shrink: 0;
+}
+
+.segmented-btn {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 6px;
   background: transparent;
   font-size: var(--font-size-xs);
+  font-weight: 500;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
   color: var(--color-text-secondary);
   font-family: var(--font-family);
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-xs);
+  gap: 5px;
 }
 
-.theme-btn.active {
+.segmented-btn:hover:not(.active) {
+  color: var(--color-text-primary);
+}
+
+.segmented-btn.active {
   background: var(--color-bg-secondary);
   color: var(--color-text-primary);
   box-shadow: 0 1px 3px var(--color-shadow);
 }
 
-@media (max-width: 768px) {
-  .theme-btn {
-    min-height: 44px;
-  }
+.font-size-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .range-input {
@@ -418,82 +455,81 @@ async function runBackup() {
   accent-color: var(--color-accent);
 }
 
-.select-sm {
-  width: auto;
-  padding: 8px 12px;
-  font-size: var(--font-size-sm);
-}
-
-/* S3 Modal */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  padding: var(--spacing-md);
-}
-
-.s3-modal {
-  background: var(--color-bg-primary);
-  border-radius: var(--radius-lg);
-  width: 100%;
-  max-width: 480px;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-}
-
-.s3-modal-header {
-  padding: var(--spacing-lg) var(--spacing-lg) 0;
-  margin-bottom: 0;
-}
-
-.modal-title {
-  font-size: var(--font-size-lg);
-  font-weight: 600;
-}
-
-.modal-body {
-  padding: var(--spacing-lg);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.form-label {
+.font-size-pill {
+  min-width: 44px;
+  text-align: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-input);
+  border: 1px solid var(--color-border-light);
   font-size: var(--font-size-xs);
   font-weight: 500;
   color: var(--color-text-secondary);
 }
 
+.s3-modal {
+  max-width: 500px;
+}
+
+.s3-modal-body {
+  display: flex;
+  flex-direction: column;
+}
+
 .form-row {
   display: flex;
-  gap: var(--spacing-md);
+  gap: 12px;
 }
 
 .form-group-half {
   flex: 1;
+  min-width: 0;
 }
 
-.modal-footer {
-  display: flex;
-  align-items: center;
+.s3-modal-footer {
   justify-content: space-between;
-  padding: var(--spacing-md) var(--spacing-lg) var(--spacing-lg);
+  padding-top: var(--spacing-md);
   border-top: 1px solid var(--color-border-light);
 }
 
 .modal-footer-right {
   display: flex;
-  gap: var(--spacing-sm);
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .setting-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .segmented-btn {
+    min-height: 38px;
+  }
+
+  .font-size-control {
+    width: 100%;
+  }
+
+  .range-input {
+    flex: 1;
+  }
+
+  .s3-modal-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .modal-footer-right {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 480px) {
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
 }
 </style>
