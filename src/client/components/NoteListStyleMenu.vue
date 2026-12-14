@@ -1,7 +1,7 @@
 <template>
   <details ref="dropdown" class="list-style-menu" @keydown.esc="dismissWithKeyboard" @focusout="closeOnFocusOut">
     <summary ref="trigger" class="btn btn-ghost btn-icon list-style-trigger" aria-label="列表样式" title="列表样式">
-      <component :is="settings.noteListStyle === 'cards' ? LayoutList : List" :size="18" :stroke-width="1.75" aria-hidden="true" />
+      <component :is="settings.noteListStyle === 'cards' ? LayoutList : List" :size="19" :stroke-width="1.75" aria-hidden="true" />
     </summary>
     <div class="list-style-options">
       <button

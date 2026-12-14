@@ -355,15 +355,15 @@ async function runBackup() {
 }
 
 .settings-card {
-  padding: 18px 22px;
+  padding: 20px 22px;
 }
 
 .settings-section-title {
   font-size: var(--font-size-sm);
   font-weight: 600;
   color: var(--color-text-primary);
-  margin-bottom: 6px;
-  padding-bottom: 10px;
+  margin-bottom: 0;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--color-border-light);
 }
 
@@ -376,7 +376,7 @@ async function runBackup() {
 }
 
 .setting-item:last-child {
-  padding-bottom: 2px;
+  padding-bottom: 0;
 }
 
 .setting-item + .setting-item {

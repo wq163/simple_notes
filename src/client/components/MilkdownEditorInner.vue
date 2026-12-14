@@ -376,7 +376,7 @@ defineExpose({ getMarkdown });
     <div class="editor-toolbar" role="toolbar" aria-label="编辑工具栏">
       <button
         type="button"
-        class="toolbar-btn toolbar-bold"
+        class="toolbar-btn tb-bold"
         :class="{ active: activeFormats.bold }"
         :aria-pressed="activeFormats.bold"
         @mousedown.prevent="execCommand(toggleStrongCommand.key)"
@@ -386,10 +386,10 @@ defineExpose({ getMarkdown });
       >
         <Bold :size="16" :stroke-width="1.9" aria-hidden="true" />
       </button>
-      <div class="toolbar-divider"></div>
+      <div class="toolbar-divider tb-div-1"></div>
       <button
         type="button"
-        class="toolbar-btn"
+        class="toolbar-btn tb-bullet"
         :class="{ active: activeFormats.bullet }"
         :aria-pressed="activeFormats.bullet"
         @mousedown.prevent="toggleList('bullet')"
@@ -401,7 +401,7 @@ defineExpose({ getMarkdown });
       </button>
       <button
         type="button"
-        class="toolbar-btn"
+        class="toolbar-btn tb-ordered"
         :class="{ active: activeFormats.ordered }"
         :aria-pressed="activeFormats.ordered"
         @mousedown.prevent="toggleList('ordered')"
@@ -413,7 +413,7 @@ defineExpose({ getMarkdown });
       </button>
       <button
         type="button"
-        class="toolbar-btn"
+        class="toolbar-btn tb-task"
         :class="{ active: activeFormats.task }"
         :aria-pressed="activeFormats.task"
         @mousedown.prevent="toggleList('task')"
@@ -423,10 +423,10 @@ defineExpose({ getMarkdown });
       >
         <ListChecks :size="16" :stroke-width="1.75" aria-hidden="true" />
       </button>
-      <div class="toolbar-divider"></div>
+      <div class="toolbar-divider tb-div-2"></div>
       <button
         type="button"
-        class="toolbar-btn"
+        class="toolbar-btn tb-image"
         @mousedown.prevent="triggerImagePick()"
         @keydown.enter.space.prevent="triggerImagePick()"
         title="插入图片"
@@ -449,19 +449,7 @@ defineExpose({ getMarkdown });
       <div class="toolbar-more" :class="{ 'is-open': showFolded }">
         <button
           type="button"
-          class="toolbar-btn toolbar-strikethrough"
-          :class="{ active: activeFormats.strike }"
-          :aria-pressed="activeFormats.strike"
-          @mousedown.prevent="execCommand(toggleStrikethroughCommand.key)"
-          @keydown.enter.space.prevent="execCommand(toggleStrikethroughCommand.key)"
-          title="删除线"
-          aria-label="删除线"
-        >
-          <Strikethrough :size="16" :stroke-width="1.75" aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          class="toolbar-btn"
+          class="toolbar-btn tb-italic"
           :class="{ active: activeFormats.italic }"
           :aria-pressed="activeFormats.italic"
           @mousedown.prevent="execCommand(toggleEmphasisCommand.key)"
@@ -473,7 +461,19 @@ defineExpose({ getMarkdown });
         </button>
         <button
           type="button"
-          class="toolbar-btn"
+          class="toolbar-btn tb-strike"
+          :class="{ active: activeFormats.strike }"
+          :aria-pressed="activeFormats.strike"
+          @mousedown.prevent="execCommand(toggleStrikethroughCommand.key)"
+          @keydown.enter.space.prevent="execCommand(toggleStrikethroughCommand.key)"
+          title="删除线"
+          aria-label="删除线"
+        >
+          <Strikethrough :size="16" :stroke-width="1.75" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          class="toolbar-btn tb-h2"
           :class="{ active: activeFormats.h2 }"
           :aria-pressed="activeFormats.h2"
           @mousedown.prevent="execCommand(wrapInHeadingCommand.key, 2)"
@@ -485,7 +485,7 @@ defineExpose({ getMarkdown });
         </button>
         <button
           type="button"
-          class="toolbar-btn"
+          class="toolbar-btn tb-h3"
           :class="{ active: activeFormats.h3 }"
           :aria-pressed="activeFormats.h3"
           @mousedown.prevent="execCommand(wrapInHeadingCommand.key, 3)"
@@ -495,10 +495,10 @@ defineExpose({ getMarkdown });
         >
           <Heading3 :size="16" :stroke-width="1.75" aria-hidden="true" />
         </button>
-        <div class="toolbar-divider"></div>
+        <div class="toolbar-divider tb-div-3"></div>
         <button
           type="button"
-          class="toolbar-btn"
+          class="toolbar-btn tb-file"
           @mousedown.prevent="triggerFilePick()"
           @keydown.enter.space.prevent="triggerFilePick()"
           title="上传附件"
@@ -742,13 +742,20 @@ defineExpose({ getMarkdown });
   display: contents;
 }
 
-.toolbar-bold {
-  order: -2;
-}
-
-.toolbar-strikethrough {
-  order: -1;
-}
+/* Desktop logical grouping: Marks | Headings | Lists | Media */
+.tb-bold { order: 1; }
+.tb-italic { order: 2; }
+.tb-strike { order: 3; }
+.tb-div-1 { order: 4; }
+.tb-h2 { order: 5; }
+.tb-h3 { order: 6; }
+.tb-div-2 { order: 7; }
+.tb-bullet { order: 8; }
+.tb-ordered { order: 9; }
+.tb-task { order: 10; }
+.tb-div-3 { order: 11; }
+.tb-image { order: 12; }
+.tb-file { order: 13; }
 
 @media (max-width: 768px) {
   .custom-editor-wrapper .milkdown .ProseMirror {
@@ -780,14 +787,11 @@ defineExpose({ getMarkdown });
     gap: 4px 0;
   }
 
-  .toolbar-btn {
+  .editor-toolbar .toolbar-btn {
+    order: 0;
     width: 44px;
     height: 44px;
     border-radius: var(--radius-sm);
-  }
-
-  .toolbar-bold {
-    order: 0;
   }
 
   .mobile-more-btn {
@@ -796,7 +800,7 @@ defineExpose({ getMarkdown });
     justify-content: center;
   }
 
-  .editor-toolbar > .toolbar-divider {
+  .editor-toolbar .toolbar-divider {
     display: none;
   }
 

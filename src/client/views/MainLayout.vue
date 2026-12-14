@@ -132,7 +132,7 @@
       <!-- Top Bar (hidden on mobile during note editing) -->
       <header class="top-bar" :class="{ 'mobile-hidden': isMobileEditing }">
         <button class="btn btn-ghost btn-icon hamburger" @click="sidebarOpen = !sidebarOpen" aria-label="打开导航" :aria-expanded="sidebarOpen">
-          <Menu :size="20" :stroke-width="1.75" aria-hidden="true" />
+          <Menu :size="19" :stroke-width="1.75" aria-hidden="true" />
         </button>
 
         <span class="topbar-title" :class="{ 'mobile-only': sidebarOpen && !sidebarDrawer }" :title="workspaceTitle">
@@ -1174,7 +1174,7 @@ watch(
   }
 
   .content-area.workspace-content {
-    padding: var(--spacing-sm);
+    padding: 10px;
     min-height: 0;
     overflow: hidden;
   }
@@ -1197,6 +1197,10 @@ watch(
     padding: 0 10px;
   }
 
+  .topbar-actions {
+    gap: 2px;
+  }
+
   .topbar-title {
     flex: 1;
     max-width: none;
@@ -1212,7 +1216,7 @@ watch(
 
   .mobile-search-bar {
     flex-shrink: 0;
-    padding: 8px 12px 10px;
+    padding: 8px 10px 10px;
     background: var(--color-bg-secondary);
     border-bottom: 1px solid var(--color-border-light);
   }

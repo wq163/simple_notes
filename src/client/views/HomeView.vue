@@ -565,7 +565,7 @@ watch(isEditorOpen, (open, wasOpen) => {
 }
 
 .skeleton-card {
-  padding: 14px 16px;
+  padding: 13px 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border-light);
   background: var(--color-bg-card);
@@ -768,17 +768,18 @@ watch(isEditorOpen, (open, wasOpen) => {
   color: var(--color-text-muted);
   margin-left: auto;
   white-space: nowrap;
+  transition: opacity var(--transition-fast);
 }
 
 .note-card.pinned {
-  border-left: 2.5px solid var(--color-accent);
+  box-shadow: inset 2.5px 0 0 var(--color-accent);
 }
 
 .section-label {
   font-size: 11px;
   color: var(--color-text-muted);
   font-weight: 600;
-  padding: 8px 2px 2px;
+  padding: 8px 15px 2px;
   letter-spacing: 0.05em;
 }
 
@@ -806,7 +807,7 @@ watch(isEditorOpen, (open, wasOpen) => {
 }
 
 .flat-list .note-card.pinned {
-  border-left: 0;
+  box-shadow: none;
 }
 
 .flat-list .note-card + .note-card {
@@ -854,9 +855,9 @@ watch(isEditorOpen, (open, wasOpen) => {
     background: var(--color-bg-card);
   }
 
-  .section-label {
+  .notes-grid:not(.flat-list) .section-label {
     line-height: 1rem;
-    padding: 4px 2px 0;
+    padding: 4px 15px 0;
   }
 
   .note-card + .section-label {
@@ -898,8 +899,8 @@ watch(isEditorOpen, (open, wasOpen) => {
 
   .note-more summary {
     position: absolute;
-    top: 4px;
-    right: 4px;
+    top: 2px;
+    right: 2px;
     width: 44px;
     height: 44px;
     list-style: none;
@@ -984,26 +985,54 @@ watch(isEditorOpen, (open, wasOpen) => {
     background: var(--color-accent);
   }
 
-  .note-card-open:not(.note-card-readonly) .note-card-header {
-    padding-right: 0;
-  }
-
-  .note-card-open:not(.note-card-readonly) {
+  .note-card-open {
     padding-bottom: 10px;
   }
 
-  .note-card-open:not(.note-card-readonly) .note-card-footer {
-    min-height: 28px;
-    padding-right: 64px;
+  .note-card-header {
+    padding-right: 0;
   }
 
-  .note-actions.desktop-only {
+  .note-card-footer {
+    min-height: 28px;
+  }
+
+  .note-card-readonly .note-card-footer {
+    padding-right: 68px;
+  }
+
+  .note-card:hover .note-card-open:not(.note-card-readonly) .note-time,
+  .note-card:focus-within .note-card-open:not(.note-card-readonly) .note-time {
+    opacity: 0;
+  }
+
+  .note-actions.desktop-only,
+  .note-actions.trash-actions {
     top: auto;
-    bottom: 8px;
+    bottom: 10px;
     right: 8px;
   }
 
-  .note-actions.desktop-only .btn {
+  .note-actions.desktop-only {
+    padding-left: 6px;
+    border-radius: 6px;
+    background: var(--color-bg-card);
+  }
+
+  .note-card.selected .note-actions.desktop-only {
+    background: var(--color-accent-light);
+  }
+
+  .flat-list .note-card:hover .note-actions.desktop-only {
+    background: var(--color-bg-hover);
+  }
+
+  .flat-list .note-card.selected .note-actions.desktop-only {
+    background: var(--color-accent-light);
+  }
+
+  .note-actions.desktop-only .btn,
+  .note-actions.trash-actions .btn {
     width: 28px;
     height: 28px;
     padding: 0;

@@ -435,6 +435,10 @@ a {
   margin-bottom: var(--spacing-md);
 }
 
+.modal-header .btn-icon {
+  margin-right: -8px;
+}
+
 .modal-title {
   font-size: var(--font-size-lg);
   font-weight: 600;
@@ -749,6 +753,10 @@ a {
   .btn-icon {
     width: 44px;
     height: 44px;
+  }
+
+  .modal-header .btn-icon {
+    margin-right: -10px;
   }
 
   .search-bar input {

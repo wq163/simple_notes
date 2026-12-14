@@ -489,7 +489,7 @@ defineExpose({ flushSave });
 .editor-statusbar {
   height: 30px;
   min-height: 30px;
-  padding: 0 20px;
+  padding: 0 16px;
   border-top: 1px solid var(--color-border-light);
   background: var(--color-bg-secondary);
   display: flex;
@@ -526,8 +526,9 @@ defineExpose({ flushSave });
   .editor-header {
     flex-wrap: nowrap;
     gap: 6px;
-    padding: 6px 10px;
-    min-height: 54px;
+    height: var(--topbar-height);
+    min-height: var(--topbar-height);
+    padding: 0 10px;
   }
 
   .editor-meta {

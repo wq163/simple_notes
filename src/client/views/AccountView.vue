@@ -33,8 +33,8 @@
           <input id="display-name" v-model="displayName" class="form-input" placeholder="输入显示名称" />
         </div>
 
-        <button class="btn btn-primary btn-sm" @click="updateProfile" :disabled="!displayName.trim()">
-          <Save :size="15" :stroke-width="1.75" aria-hidden="true" />
+        <button class="btn btn-primary" @click="updateProfile" :disabled="!displayName.trim()">
+          <Save :size="16" :stroke-width="1.75" aria-hidden="true" />
           保存修改
         </button>
       </div>
@@ -58,8 +58,8 @@
           <input id="confirm-password" v-model="confirmPassword" class="form-input" type="password" placeholder="再次输入新密码" />
         </div>
 
-        <button class="btn btn-primary btn-sm" @click="changePassword">
-          <KeyRound :size="15" :stroke-width="1.75" aria-hidden="true" />
+        <button class="btn btn-primary" @click="changePassword">
+          <KeyRound :size="16" :stroke-width="1.75" aria-hidden="true" />
           更新密码
         </button>
       </div>
@@ -70,8 +70,8 @@
           <div class="logout-title">退出当前账号</div>
           <div class="logout-desc">退出后将清除本设备的登录令牌</div>
         </div>
-        <button class="btn btn-danger btn-sm" @click="handleLogout">
-          <LogOut :size="15" :stroke-width="1.75" aria-hidden="true" />
+        <button class="btn btn-danger" @click="handleLogout">
+          <LogOut :size="16" :stroke-width="1.75" aria-hidden="true" />
           退出登录
         </button>
       </div>
