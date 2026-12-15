@@ -3,7 +3,8 @@ import { v4 as uuidv4 } from 'uuid';
 import path from 'path';
 import fs from 'fs';
 import { getDb, ensureUserDirs } from '../utils/database.js';
-import { contentToPreview, resolveUniqueFilePath, titleToFilename } from '../utils/noteFiles.js';
+import { resolveUniqueFilePath, titleToFilename } from '../utils/noteFiles.js';
+import { markdownToCardPreview } from '../utils/noteCardPreview.js';
 import { loadConfig } from '../utils/config.js';
 
 const router = Router();
@@ -95,10 +96,11 @@ router.get('/', (req: Request, res: Response) => {
 
       try {
         content = fs.readFileSync(filePath, 'utf-8');
-        const lines = content.split('\n').filter(l => l.trim());
-        if (lines.length > 0) {
-          title = lines[0].replace(/^#+\s*/, '').trim() || '无标题笔记';
-          preview = contentToPreview(content);
+        const lines = content.split('\n');
+        const titleIndex = lines.findIndex(line => line.trim());
+        if (titleIndex !== -1) {
+          title = lines[titleIndex].replace(/^#+\s*/, '').trim() || '无标题笔记';
+          preview = markdownToCardPreview(lines.slice(titleIndex + 1).join('\n'));
         }
       } catch { /* file might not exist yet */ }
 
