@@ -6,7 +6,9 @@
       </button>
 
       <div class="editor-meta">
+        <span v-if="readOnly" class="save-status">回收站 · 只读</span>
         <CustomSelect
+          v-else
           v-model="selectedCategory"
           :options="categoryOptions"
           aria-label="笔记分类"
@@ -16,7 +18,18 @@
         />
       </div>
 
-      <div class="editor-actions">
+      <div v-if="readOnly" class="editor-actions">
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm restore-btn"
+          :disabled="!editorReady || restoring"
+          @click="emit('restore', noteId)"
+        >
+          <RotateCcw :size="15" :stroke-width="1.75" aria-hidden="true" />
+          恢复笔记
+        </button>
+      </div>
+      <div v-else class="editor-actions">
         <span class="save-status" :class="`save-status-${saveStatus}`" :title="saveStatusText" aria-live="polite">
           <LoaderCircle v-if="saveStatus === 'saving'" :size="14" :stroke-width="1.75" class="status-spinner" aria-hidden="true" />
           <CheckCircle2 v-else-if="saveStatus === 'saved'" :size="14" :stroke-width="1.75" aria-hidden="true" />
@@ -34,6 +47,7 @@
       <MilkdownWrapper
         ref="editorRef"
         :default-value="initialContent"
+        :read-only="readOnly"
         :on-change="handleContentChange"
         :image-upload="handleImageUpload"
         :file-upload="handleFileUpload"
@@ -54,7 +68,7 @@
         <span class="statusbar-dot" aria-hidden="true">·</span>
         <span class="statusbar-item tabular-nums">{{ noteStats.lines }} 行</span>
       </template>
-      <span class="statusbar-shortcut">Ctrl + S 保存</span>
+      <span v-if="!readOnly" class="statusbar-shortcut">Ctrl + S 保存</span>
     </footer>
   </div>
 </template>
@@ -62,12 +76,15 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, inject, computed, watch } from 'vue';
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
-import { AlertCircle, ArrowLeft, CheckCircle2, LoaderCircle, Save } from '@lucide/vue';
+import { AlertCircle, ArrowLeft, CheckCircle2, LoaderCircle, RotateCcw, Save } from '@lucide/vue';
 import { useNotesStore } from '@/stores/notes';
 import MilkdownWrapper from '@/components/MilkdownWrapper.vue';
 import CustomSelect from '@/components/CustomSelect.vue';
 import type { SelectOption } from '@/types/ui';
 import api from '@/api';
+
+defineProps<{ restoring?: boolean }>();
+const emit = defineEmits<{ restore: [id: string] }>();
 
 const route = useRoute();
 const router = useRouter();
@@ -80,6 +97,7 @@ const selectedCategory = ref('');
 const selectedTags = ref<string[]>([]);
 const saving = ref(false);
 const editorReady = ref(false);
+const readOnly = ref(route.name === 'Trash' && !!route.query.noteId);
 const contentChanged = ref(false);
 const lastSavedContent = ref('');
 const lastSavedCategory = ref('');
@@ -92,10 +110,11 @@ let autoSaveTimer: ReturnType<typeof setTimeout> | undefined;
 let activeSave: Promise<boolean> | null = null;
 let flushPromise: Promise<boolean> | null = null;
 let allowInternalNavigation = false;
+let disposed = false;
 
 const isEditing = computed(() => !!route.query.noteId);
 const noteId = computed(() => route.query.noteId as string);
-const isDirty = computed(() => editorReady.value && (
+const isDirty = computed(() => !readOnly.value && editorReady.value && (
   (contentChanged.value && currentContent.value !== lastSavedContent.value)
   || selectedCategory.value !== lastSavedCategory.value
   || selectedTags.value.join(',') !== lastSavedTags.value.join(',')
@@ -293,6 +312,7 @@ async function persistSnapshot(): Promise<boolean> {
 }
 
 async function flushSave(showErrorFeedback = false): Promise<boolean> {
+  if (readOnly.value) return true;
   syncEditorContent();
   clearAutoSaveTimer();
 
@@ -318,7 +338,7 @@ async function flushSave(showErrorFeedback = false): Promise<boolean> {
 }
 
 async function saveNote() {
-  if (!editorReady.value) return;
+  if (!editorReady.value || readOnly.value) return;
   await flushSave(true);
 }
 
@@ -329,6 +349,7 @@ async function guardNavigation() {
 }
 
 function handleBeforeUnload(event: BeforeUnloadEvent) {
+  if (readOnly.value) return;
   syncEditorContent();
   if (!isDirty.value && !activeSave && !flushPromise) return;
   event.preventDefault();
@@ -355,6 +376,7 @@ onMounted(async () => {
 
   await notesStore.fetchCategories();
   await notesStore.fetchTags();
+  if (disposed) return;
 
   // Set default category: 如果当前在某个分类页面，新建笔记默认使用该分类
   if (!isEditing.value && route.name === 'Category' && route.params.id) {
@@ -378,11 +400,14 @@ onMounted(async () => {
   if (isEditing.value) {
     try {
       const note = await notesStore.getNote(noteId.value);
+      if (disposed) return;
+      readOnly.value = note.isDeleted;
       initialContent.value = note.content;
       currentContent.value = note.content;
       selectedCategory.value = note.categoryId;
       selectedTags.value = note.tags.map(t => t.id);
     } catch {
+      if (disposed) return;
       showToast('加载笔记失败', 'error');
       await goBack();
       return;
@@ -398,6 +423,7 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+  disposed = true;
   clearAutoSaveTimer();
   window.removeEventListener('keydown', handleKeyDown);
   window.removeEventListener('beforeunload', handleBeforeUnload);
@@ -553,6 +579,11 @@ defineExpose({ flushSave });
     min-height: 44px;
     flex-shrink: 0;
     padding: 0;
+  }
+
+  .editor-actions > .restore-btn {
+    width: auto;
+    padding-inline: 10px;
   }
 
   .save-status,

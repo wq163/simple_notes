@@ -3,6 +3,7 @@
     <MilkdownEditor
       ref="editorRef"
       :default-value="defaultValue"
+      :read-only="readOnly"
       :on-change="onChange"
       :image-upload="imageUpload"
       :file-upload="fileUpload"
@@ -17,6 +18,7 @@ import MilkdownEditor from './MilkdownEditorInner.vue';
 
 const props = defineProps<{
   defaultValue: string;
+  readOnly?: boolean;
   onChange?: (markdown: string) => void;
   imageUpload?: (file: File) => Promise<string>;
   fileUpload?: (file: File) => Promise<{ url: string; originalName: string; isImage: boolean }>;

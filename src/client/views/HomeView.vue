@@ -12,7 +12,7 @@
     >
       <h1 class="sr-only">{{ pageTitle }}</h1>
       <div v-if="isTrash && !notesStore.loading && notesStore.notes.length > 0" class="trash-list-actions">
-        <button class="btn btn-danger-ghost btn-sm trash-empty-btn" @click="emptyTrash">
+        <button class="btn btn-danger-ghost btn-sm trash-empty-btn" :disabled="restoring" @click="emptyTrash">
           <Trash2 :size="15" :stroke-width="1.75" aria-hidden="true" />
           清空回收站
         </button>
@@ -104,8 +104,14 @@
             v-for="note in notesStore.notes"
             :key="note.id"
             class="note-card card"
+            :class="{ selected: selectedNoteId === note.id }"
           >
-            <div class="note-card-open note-card-readonly">
+            <button
+              type="button"
+              class="note-card-open trash-card-open"
+              :aria-current="selectedNoteId === note.id ? 'true' : undefined"
+              @click="openNote(note)"
+            >
               <div class="note-card-header">
                 <h3 class="note-title">{{ note.title }}</h3>
               </div>
@@ -114,12 +120,12 @@
                 <span class="note-category">{{ note.categoryName }}</span>
                 <span class="note-time tabular-nums">{{ formatTime(note.updatedAt) }}</span>
               </div>
-            </div>
+            </button>
             <div class="note-actions trash-actions">
-              <button class="btn btn-ghost btn-icon btn-sm" @click="restoreNote(note)" title="恢复" aria-label="恢复">
+              <button class="btn btn-ghost btn-icon btn-sm" :disabled="restoring" @click="restoreNote(note.id)" title="恢复" aria-label="恢复">
                 <RotateCcw :size="15" :stroke-width="1.75" aria-hidden="true" />
               </button>
-              <button class="btn btn-danger-ghost btn-icon btn-sm" @click="deleteNote(note)" title="永久删除" aria-label="永久删除">
+              <button class="btn btn-danger-ghost btn-icon btn-sm" :disabled="restoring" @click="deleteNote(note)" title="永久删除" aria-label="永久删除">
                 <Trash2 :size="15" :stroke-width="1.75" aria-hidden="true" />
               </button>
             </div>
@@ -166,18 +172,22 @@
         v-if="isEditorOpen"
         ref="editorRef"
         :key="editorKey"
+        :restoring="restoring"
+        @restore="restoreNote"
       />
       <div v-else class="empty-editor-state">
         <div class="empty-editor-badge" aria-hidden="true">
           <NotebookPen :size="28" :stroke-width="1.5" />
         </div>
-        <h2 class="empty-editor-title">准备开始记录</h2>
-        <p class="empty-editor-desc">从左侧选择一条笔记继续编辑，或者新建一篇空白笔记。</p>
+        <h2 class="empty-editor-title">{{ isTrash ? '查看回收站笔记' : '准备开始记录' }}</h2>
+        <p class="empty-editor-desc">
+          {{ isTrash ? '选择一条笔记查看正文。' : '从左侧选择一条笔记继续编辑，或者新建一篇空白笔记。' }}
+        </p>
         <router-link v-if="!isTrash" :to="newNoteTarget" class="btn btn-primary empty-editor-btn">
           <Plus :size="16" :stroke-width="2" aria-hidden="true" />
           新建笔记
         </router-link>
-        <p class="empty-editor-hint">编辑时按 <kbd>Ctrl</kbd> + <kbd>S</kbd> 可立即保存</p>
+        <p v-if="!isTrash" class="empty-editor-hint">编辑时按 <kbd>Ctrl</kbd> + <kbd>S</kbd> 可立即保存</p>
       </div>
     </div>
   </div>
@@ -199,6 +209,7 @@ const settingsStore = useSettingsStore();
 const showToast = inject<(msg: string, type: string) => void>('showToast')!;
 const confirmAction = inject<ConfirmFn>('confirmAction')!;
 const editorRef = ref<{ flushSave: (showErrorFeedback?: boolean) => Promise<boolean> } | null>(null);
+const restoring = ref(false);
 
 const isTrash = computed(() => route.name === 'Trash');
 const isSearch = computed(() => route.name === 'Search');
@@ -273,10 +284,17 @@ async function loadNotes() {
 }
 
 async function openNote(note: NoteListItem) {
-  if (isTrash.value) return;
   rememberListScroll();
   await router.push({ path: route.path, query: { ...route.query, noteId: note.id, newNote: undefined } });
   void restoreListScroll();
+}
+
+async function closeSelectedNote(id = selectedNoteId.value) {
+  if (!id || selectedNoteId.value !== id) return;
+  await router.replace({
+    path: route.path,
+    query: { ...route.query, noteId: undefined, newNote: undefined },
+  });
 }
 
 function rememberListScroll() {
@@ -346,12 +364,7 @@ async function deleteNote(note: NoteListItem) {
       }
     }
     await notesStore.deleteNote(note.id, isTrash.value);
-    if (selectedNoteId.value === note.id) {
-      const newQuery = { ...route.query };
-      delete newQuery.noteId;
-      delete newQuery.newNote;
-      await router.replace({ path: route.path, query: newQuery });
-    }
+    await closeSelectedNote(note.id);
     await loadNotes();
     showToast(isTrash.value ? '已永久删除' : '已移入回收站', 'success');
   } catch {
@@ -359,13 +372,18 @@ async function deleteNote(note: NoteListItem) {
   }
 }
 
-async function restoreNote(note: NoteListItem) {
+async function restoreNote(id: string) {
+  if (restoring.value) return;
+  restoring.value = true;
   try {
-    await notesStore.restoreNote(note.id);
+    await notesStore.restoreNote(id);
+    await closeSelectedNote(id);
     await loadNotes();
     showToast('笔记已恢复', 'success');
   } catch {
     showToast('恢复失败', 'error');
+  } finally {
+    restoring.value = false;
   }
 }
 
@@ -379,6 +397,7 @@ async function emptyTrash() {
   if (!confirmed) return;
   try {
     await notesStore.emptyTrash();
+    if (isTrash.value) await closeSelectedNote();
     await loadNotes();
     showToast('回收站已清空', 'success');
   } catch {
@@ -651,10 +670,6 @@ watch(isEditorOpen, (open, wasOpen) => {
   cursor: pointer;
 }
 
-.note-card-readonly {
-  cursor: default;
-}
-
 .note-card-open:focus-visible {
   outline-offset: -3px;
 }
@@ -684,7 +699,7 @@ watch(isEditorOpen, (open, wasOpen) => {
   white-space: nowrap;
 }
 
-.note-card-open:not(.note-card-readonly) .note-title {
+.note-card-open:not(.trash-card-open) .note-title {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -880,15 +895,15 @@ watch(isEditorOpen, (open, wasOpen) => {
     opacity: 1;
   }
 
-  .note-card-open:not(.note-card-readonly) .note-card-header {
+  .note-card-open:not(.trash-card-open) .note-card-header {
     padding-right: 36px;
   }
 
-  .note-card-readonly {
+  .trash-card-open {
     padding-bottom: 6px;
   }
 
-  .note-card-readonly .note-card-header {
+  .trash-card-open .note-card-header {
     padding-right: 0;
   }
 
@@ -1003,12 +1018,12 @@ watch(isEditorOpen, (open, wasOpen) => {
     min-height: 28px;
   }
 
-  .note-card-readonly .note-card-footer {
+  .trash-card-open .note-card-footer {
     padding-right: 68px;
   }
 
-  .note-card:hover .note-card-open:not(.note-card-readonly) .note-time,
-  .note-card:focus-within .note-card-open:not(.note-card-readonly) .note-time {
+  .note-card:hover .note-card-open:not(.trash-card-open) .note-time,
+  .note-card:focus-within .note-card-open:not(.trash-card-open) .note-time {
     opacity: 0;
   }
 

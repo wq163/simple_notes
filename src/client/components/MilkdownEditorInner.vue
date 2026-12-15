@@ -48,6 +48,7 @@ const activeFormats = reactive({
 
 const props = defineProps<{
   defaultValue: string;
+  readOnly?: boolean;
   onChange?: (markdown: string) => void;
   imageUpload?: (file: File) => Promise<string>;
   fileUpload?: (file: File) => Promise<{ url: string; originalName: string; isImage: boolean }>;
@@ -126,7 +127,7 @@ useEditor((root) => {
         mode: 'doc',
       },
       [CrepeFeature.ImageBlock]: {
-        onUpload: props.imageUpload
+        onUpload: !props.readOnly && props.imageUpload
           ? async (file: File) => {
               const url = await props.imageUpload!(file);
               return url;
@@ -135,6 +136,9 @@ useEditor((root) => {
       },
     },
   });
+
+  crepeRef.value = crepe;
+  if (props.readOnly) return crepe.setReadonly(true);
 
   // Add markdown change listener
   crepe.on((api: any) => {
@@ -222,7 +226,6 @@ useEditor((root) => {
   crepe.editor.use(pasteUploadPlugin);
   crepe.editor.use(activeFormatPlugin);
 
-  crepeRef.value = crepe;
   return crepe;
 });
 
@@ -373,7 +376,7 @@ defineExpose({ getMarkdown });
 <template>
   <div class="custom-editor-wrapper">
     <!-- Static Toolbar -->
-    <div class="editor-toolbar" role="toolbar" aria-label="编辑工具栏">
+    <div v-if="!readOnly" class="editor-toolbar" role="toolbar" aria-label="编辑工具栏">
       <button
         type="button"
         class="toolbar-btn tb-bold"
@@ -510,8 +513,10 @@ defineExpose({ getMarkdown });
     </div>
 
     <!-- Hidden file inputs -->
-    <input ref="imageInputRef" type="file" accept="image/*" style="display:none" @change="onImageFilePicked" />
-    <input ref="fileInputRef" type="file" style="display:none" @change="onFilePicked" />
+    <template v-if="!readOnly">
+      <input ref="imageInputRef" type="file" accept="image/*" style="display:none" @change="onImageFilePicked" />
+      <input ref="fileInputRef" type="file" style="display:none" @change="onFilePicked" />
+    </template>
 
     <!-- Milkdown Editor -->
     <div class="editor-content-area">
