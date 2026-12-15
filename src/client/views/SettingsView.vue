@@ -73,18 +73,38 @@
         <div class="setting-item">
           <div class="setting-label">
             <span class="setting-name">基础字号</span>
-            <span class="setting-desc">影响正文与界面的全局文字大小</span>
+            <span class="setting-desc">影响正文与界面的全局文字大小（默认 16px）</span>
           </div>
-          <div class="font-size-control">
-            <input
-              aria-label="字体大小"
-              type="range"
-              :value="settingsStore.fontSize"
-              min="12" max="24" step="1"
-              class="range-input"
-              @input="updateFontSize($event)"
-            />
-            <span class="font-size-pill tabular-nums">{{ settingsStore.fontSize }}px</span>
+          <div class="font-size-stepper" role="group" aria-label="基础字号">
+            <button
+              type="button"
+              class="stepper-btn"
+              :disabled="settingsStore.fontSize <= minFontSize || updatingFontSize"
+              aria-label="减小字号"
+              title="减小字号"
+              @click="stepFontSize(-1)"
+            >
+              <Minus :size="15" :stroke-width="1.75" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class="stepper-value tabular-nums"
+              :disabled="settingsStore.fontSize === defaultFontSize || updatingFontSize"
+              :title="settingsStore.fontSize === defaultFontSize ? '当前为默认字号 16px' : '点击恢复默认 16px'"
+              @click="setFontSize(defaultFontSize)"
+            >
+              {{ settingsStore.fontSize }}px
+            </button>
+            <button
+              type="button"
+              class="stepper-btn"
+              :disabled="settingsStore.fontSize >= maxFontSize || updatingFontSize"
+              aria-label="增大字号"
+              title="增大字号"
+              @click="stepFontSize(1)"
+            >
+              <Plus :size="15" :stroke-width="1.75" aria-hidden="true" />
+            </button>
           </div>
         </div>
       </div>
@@ -189,7 +209,7 @@
 
 <script setup lang="ts">
 import { ref, inject } from 'vue';
-import { CloudUpload, Download, LayoutList, Link2, List, Moon, Settings, Sun, X } from '@lucide/vue';
+import { CloudUpload, Download, LayoutList, Link2, List, Minus, Moon, Plus, Settings, Sun, X } from '@lucide/vue';
 import { useSettingsStore } from '@/stores/settings';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/api';
@@ -202,6 +222,11 @@ const authStore = useAuthStore();
 const showToast = inject<(msg: string, type: string) => void>('showToast')!;
 const confirmAction = inject<ConfirmFn>('confirmAction')!;
 const exporting = ref(false);
+const updatingFontSize = ref(false);
+
+const minFontSize = 12;
+const maxFontSize = 24;
+const defaultFontSize = 16;
 
 // Backup state
 const backingUp = ref(false);
@@ -235,13 +260,21 @@ async function updateTheme(theme: 'light' | 'dark') {
   }
 }
 
-async function updateFontSize(event: Event) {
-  const value = parseInt((event.target as HTMLInputElement).value, 10);
+async function setFontSize(nextSize: number) {
+  const clamped = Math.min(maxFontSize, Math.max(minFontSize, nextSize));
+  if (clamped === settingsStore.fontSize || updatingFontSize.value) return;
+  updatingFontSize.value = true;
   try {
-    await settingsStore.updateSettings({ fontSize: value });
+    await settingsStore.updateSettings({ fontSize: clamped });
   } catch {
     showToast('设置保存失败', 'error');
+  } finally {
+    updatingFontSize.value = false;
   }
+}
+
+async function stepFontSize(delta: number) {
+  await setFontSize(settingsStore.fontSize + delta);
 }
 
 async function exportData() {
@@ -449,28 +482,65 @@ async function runBackup() {
   box-shadow: 0 1px 3px var(--color-shadow);
 }
 
-.font-size-control {
-  display: flex;
+.font-size-stepper {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  background: var(--color-bg-input);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  gap: 2px;
   flex-shrink: 0;
 }
 
-.range-input {
-  width: 120px;
-  accent-color: var(--color-accent);
+.stepper-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
-.font-size-pill {
-  min-width: 44px;
-  text-align: center;
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
-  background: var(--color-bg-input);
-  border: 1px solid var(--color-border-light);
+.stepper-btn:hover:not(:disabled) {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+
+.stepper-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stepper-value {
+  min-width: 52px;
+  height: 28px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 6px;
+  background: var(--color-bg-secondary);
+  box-shadow: 0 1px 2px var(--color-shadow);
+  color: var(--color-text-primary);
+  font-family: var(--font-family);
   font-size: var(--font-size-xs);
   font-weight: 500;
-  color: var(--color-text-secondary);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.stepper-value:disabled {
+  cursor: default;
+}
+
+.stepper-value:not(:disabled):hover {
+  color: var(--color-accent);
 }
 
 .s3-modal {
@@ -514,12 +584,14 @@ async function runBackup() {
     min-height: 38px;
   }
 
-  .font-size-control {
-    width: 100%;
+  .stepper-btn {
+    width: 38px;
+    height: 38px;
   }
 
-  .range-input {
-    flex: 1;
+  .stepper-value {
+    min-width: 58px;
+    height: 38px;
   }
 
   .s3-modal-footer {
