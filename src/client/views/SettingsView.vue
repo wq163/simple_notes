@@ -75,16 +75,28 @@
             <span class="setting-name">基础字号</span>
             <span class="setting-desc">影响正文与界面的全局文字大小</span>
           </div>
-          <div class="font-size-control">
-            <input
-              aria-label="字体大小"
-              type="range"
-              :value="settingsStore.fontSize"
-              min="12" max="24" step="1"
-              class="range-input"
-              @input="updateFontSize($event)"
-            />
-            <span class="font-size-pill tabular-nums">{{ settingsStore.fontSize }}px</span>
+          <div class="font-size-stepper" role="group" aria-label="基础字号调节">
+            <button
+              type="button"
+              class="stepper-btn"
+              :disabled="settingsStore.fontSize <= minFontSize || updatingFontSize"
+              aria-label="减小字号"
+              title="减小字号"
+              @click="stepFontSize(-1)"
+            >
+              <Minus :size="15" :stroke-width="1.75" aria-hidden="true" />
+            </button>
+            <span class="font-size-value tabular-nums" aria-live="polite">{{ settingsStore.fontSize }}px</span>
+            <button
+              type="button"
+              class="stepper-btn"
+              :disabled="settingsStore.fontSize >= maxFontSize || updatingFontSize"
+              aria-label="增大字号"
+              title="增大字号"
+              @click="stepFontSize(1)"
+            >
+              <Plus :size="15" :stroke-width="1.75" aria-hidden="true" />
+            </button>
           </div>
         </div>
       </div>
@@ -184,7 +196,7 @@
 
 <script setup lang="ts">
 import { ref, inject } from 'vue';
-import { CloudUpload, Download, LayoutList, Link2, List, Moon, Settings, Sun, X } from '@lucide/vue';
+import { CloudUpload, Download, LayoutList, Link2, List, Minus, Moon, Plus, Settings, Sun, X } from '@lucide/vue';
 import { useSettingsStore } from '@/stores/settings';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/api';
@@ -196,6 +208,9 @@ const authStore = useAuthStore();
 const showToast = inject<(msg: string, type: string) => void>('showToast')!;
 const confirmAction = inject<ConfirmFn>('confirmAction')!;
 const exporting = ref(false);
+const minFontSize = 12;
+const maxFontSize = 24;
+const updatingFontSize = ref(false);
 
 // Backup state
 const backingUp = ref(false);
@@ -229,12 +244,16 @@ async function updateTheme(theme: 'light' | 'dark') {
   }
 }
 
-async function updateFontSize(event: Event) {
-  const value = parseInt((event.target as HTMLInputElement).value, 10);
+async function stepFontSize(delta: number) {
+  const nextSize = Math.min(maxFontSize, Math.max(minFontSize, settingsStore.fontSize + delta));
+  if (nextSize === settingsStore.fontSize || updatingFontSize.value) return;
+  updatingFontSize.value = true;
   try {
-    await settingsStore.updateSettings({ fontSize: value });
+    await settingsStore.updateSettings({ fontSize: nextSize });
   } catch {
     showToast('设置保存失败', 'error');
+  } finally {
+    updatingFontSize.value = false;
   }
 }
 
@@ -443,28 +462,56 @@ async function runBackup() {
   box-shadow: 0 1px 3px var(--color-shadow);
 }
 
-.font-size-control {
-  display: flex;
+.font-size-stepper {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 2px;
+  background: var(--color-bg-input);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-sm);
+  padding: 3px;
   flex-shrink: 0;
 }
 
-.range-input {
-  width: 120px;
-  accent-color: var(--color-accent);
+.stepper-btn {
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
 }
 
-.font-size-pill {
-  min-width: 44px;
+.stepper-btn:hover:not(:disabled) {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  box-shadow: 0 1px 3px var(--color-shadow);
+}
+
+.stepper-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.stepper-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.font-size-value {
+  min-width: 48px;
+  padding: 0 6px;
   text-align: center;
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
-  background: var(--color-bg-input);
-  border: 1px solid var(--color-border-light);
   font-size: var(--font-size-xs);
-  font-weight: 500;
-  color: var(--color-text-secondary);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  user-select: none;
 }
 
 .s3-modal {
@@ -508,12 +555,14 @@ async function runBackup() {
     min-height: 38px;
   }
 
-  .font-size-control {
-    width: 100%;
+  .stepper-btn {
+    width: 38px;
+    height: 38px;
   }
 
-  .range-input {
-    flex: 1;
+  .font-size-value {
+    min-width: 54px;
+    font-size: var(--font-size-sm);
   }
 
   .s3-modal-footer {

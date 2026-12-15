@@ -1174,13 +1174,9 @@ watch(
   }
 
   .content-area.workspace-content {
-    padding: 10px;
+    padding: 0;
     min-height: 0;
     overflow: hidden;
-  }
-
-  .content-area.flat-list-layout {
-    padding: 0;
   }
 
   .content-area.editing-mode {

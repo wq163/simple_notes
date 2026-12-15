@@ -779,12 +779,14 @@ watch(isEditorOpen, (open, wasOpen) => {
   font-size: 11px;
   color: var(--color-text-muted);
   font-weight: 600;
-  padding: 8px 15px 2px;
+  line-height: 1rem;
   letter-spacing: 0.05em;
 }
 
-.notes-grid:not(.flat-list) .section-label:first-child {
-  padding-top: 2px;
+/* Match flat-list section row height (6px + 1rem + 6px) in card mode */
+.notes-grid:not(.flat-list) .section-label {
+  padding: 0 15px;
+  margin: -2px 0;
 }
 
 .notes-grid.flat-list {
@@ -797,7 +799,6 @@ watch(isEditorOpen, (open, wasOpen) => {
   padding: 6px 14px;
   background: var(--color-bg-primary);
   border-bottom: 1px solid var(--color-border-light);
-  line-height: 1rem;
 }
 
 .flat-list .note-card {
@@ -845,23 +846,24 @@ watch(isEditorOpen, (open, wasOpen) => {
     max-width: none !important;
     width: auto !important;
     border-right: none;
-    padding: 0;
+    padding: 10px;
     flex: 1;
     min-height: 0;
     padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   }
 
-  .flat-list-pane {
+  .notes-list-pane.flat-list-pane {
+    padding: 0;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
     background: var(--color-bg-card);
   }
 
-  .notes-grid:not(.flat-list) .section-label {
-    line-height: 1rem;
-    padding: 4px 15px 0;
+  .flat-list-pane .trash-list-actions {
+    padding: 10px 10px 6px;
   }
 
-  .note-card + .section-label {
-    margin-top: 6px;
+  .notes-grid:not(.flat-list) .section-label:first-child {
+    margin-top: -4px;
   }
 
   .editor-pane.mobile-editing {
@@ -957,6 +959,10 @@ watch(isEditorOpen, (open, wasOpen) => {
 
   .flat-list-pane .trash-list-actions {
     padding: 10px 12px 6px;
+  }
+
+  .notes-grid:not(.flat-list) .section-label:first-child {
+    margin-top: -6px;
   }
 
   .pane-resizer {
