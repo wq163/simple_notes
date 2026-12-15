@@ -82,6 +82,8 @@ dist/
 data/
 *.db
 *.sqlite
+.open-api-key
+.open-api-key.*
 
 work/
 

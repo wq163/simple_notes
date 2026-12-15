@@ -3,7 +3,7 @@ import cors from 'cors';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { loadConfig } from './utils/config.js';
+import { getAppBasePath, loadConfig } from './utils/config.js';
 import { initializeDatabase, closeDb } from './utils/database.js';
 import authRoutes from './routes/auth.js';
 import userRoutes from './routes/users.js';
@@ -16,11 +16,15 @@ import attachmentRoutes from './routes/attachments.js';
 import settingsRoutes from './routes/settings.js';
 import exportRoutes from './routes/export.js';
 import backupRoutes from './routes/backup.js';
+import openApiRoutes, { openApiNotFound } from './routes/openApi.js';
+import openApiSettingsRoutes from './routes/openApiSettings.js';
+import { openApiRoute } from './utils/openApiCredentials.js';
 import { authMiddleware, renewedTokenHeader } from './middleware/auth.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const config = loadConfig();
+const basePath = getAppBasePath();
 
 // Initialize database
 initializeDatabase();
@@ -29,10 +33,13 @@ const app = express();
 
 // Middleware
 app.use(cors({ exposedHeaders: [renewedTokenHeader] }));
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ extended: true, limit: '50mb' }));
-
 const mainRouter = express.Router();
+
+mainRouter.use(openApiRoute, openApiRoutes);
+mainRouter.use('/open-api', openApiNotFound);
+
+mainRouter.use(express.json({ limit: '50mb' }));
+mainRouter.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
 // API routes
 mainRouter.use('/api/auth', authRoutes);
@@ -47,6 +54,7 @@ import { publicAttachmentHandler } from './routes/attachments.js';
 mainRouter.get('/api/attachments/:username/:filename', publicAttachmentHandler);
 // Authenticated: upload attachments (POST)
 mainRouter.use('/api/attachments', authMiddleware, attachmentRoutes);
+mainRouter.use('/api/settings/open-api', authMiddleware, openApiSettingsRoutes);
 mainRouter.use('/api/settings', authMiddleware, settingsRoutes);
 mainRouter.use('/api/export', authMiddleware, exportRoutes);
 mainRouter.use('/api/admin/backup', authMiddleware, backupRoutes);
@@ -61,8 +69,7 @@ mainRouter.use((req, res, next) => {
     const htmlPath = path.join(clientDistPath, 'index.html');
     if (fs.existsSync(htmlPath)) {
       let html = fs.readFileSync(htmlPath, 'utf-8');
-      const baseUrl = config.server.baseUrl || '/';
-      const injectString = `<head>\n  <script>window.__APP_CONFIG__ = { baseUrl: "${baseUrl}" };</script>\n  <base href="${baseUrl.endsWith('/') ? baseUrl : baseUrl + '/'}">`;
+      const injectString = `<head>\n  <script>window.__APP_CONFIG__ = { baseUrl: "${basePath || '/'}" };</script>\n  <base href="${basePath}/">`;
       html = html.replace('<head>', injectString);
       res.send(html);
     } else {
@@ -73,11 +80,11 @@ mainRouter.use((req, res, next) => {
   }
 });
 
-app.use(config.server.baseUrl || '/', mainRouter);
+app.use(basePath || '/', mainRouter);
 
 // Start server
 const server = app.listen(config.server.port, config.server.host, () => {
-  console.log(`🚀 Simple Notes server running at http://${config.server.host}:${config.server.port}${config.server.baseUrl}`);
+  console.log(`🚀 Simple Notes server running at http://${config.server.host}:${config.server.port}${basePath || '/'}`);
   console.log(`📁 Data directory: ${config.data.dir}`);
 });
 

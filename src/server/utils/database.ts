@@ -215,6 +215,22 @@ export function initializeDatabase(): void {
       FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS open_api_tokens (
+      user_id TEXT PRIMARY KEY,
+      selector TEXT NOT NULL UNIQUE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS open_api_creations (
+      user_id TEXT NOT NULL,
+      operation TEXT NOT NULL,
+      request_key TEXT NOT NULL,
+      request_hash TEXT NOT NULL,
+      resource_id TEXT NOT NULL,
+      PRIMARY KEY (user_id, operation, request_key),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
     CREATE TABLE IF NOT EXISTS user_settings (
       user_id TEXT PRIMARY KEY,
       theme TEXT NOT NULL DEFAULT 'light',

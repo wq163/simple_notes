@@ -196,6 +196,20 @@ simple_notes/
 | 设置 | `GET/PUT /api/settings` | 用户设置 |
 | 导出 | `GET /api/export` | 导出为 ZIP |
 
+## 开放 API
+
+在「设置 → 开放 API」中生成 token。将设置页的接入地址提供给 agent，它可以直接 GET 该地址读取 OpenAPI 3.1 规格。默认接入路径为 `/open-api/v1`，应用部署在子路径时，接入地址会包含该子路径。
+
+将 token 配置到 agent 的密钥设置中，调用业务接口时通过 `Authorization: Bearer <token>` 传递。生成新 token 或撤销 token 后，原 token 立即失效。
+
+```sh
+curl -H "Authorization: Bearer ${NOTES_API_TOKEN}" "${NOTES_OPEN_API_URL}/categories/tree"
+```
+
+API 支持查询和管理笔记、查询标签及管理普通分类。更新笔记正文时，服务端从 Markdown 中同步 `#标签`。探活端点为接入地址加 `/health`，无需 token。
+
+完整数据目录备份包含开放 API 凭证所需的 `.open-api-key` 和 SQLite 记录，请按凭证管理该备份。
+
 ## License
 
 ISC

@@ -89,6 +89,11 @@
         </div>
       </div>
 
+      <section class="settings-card card" aria-labelledby="open-api-heading">
+        <h2 id="open-api-heading" class="settings-section-title">开放 API</h2>
+        <OpenApiSettings />
+      </section>
+
       <!-- Data -->
       <div class="settings-card card">
         <h2 class="settings-section-title">数据与备份</h2>
@@ -188,6 +193,7 @@ import { CloudUpload, Download, LayoutList, Link2, List, Moon, Settings, Sun, X 
 import { useSettingsStore } from '@/stores/settings';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/api';
+import OpenApiSettings from '@/components/OpenApiSettings.vue';
 import { useModalFocus } from '@/composables/useModalFocus';
 import type { ConfirmFn } from '@/composables/useConfirm';
 
