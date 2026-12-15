@@ -16,9 +16,11 @@ import { createOnce, inputObject, inputText, invalid, OpenApiError, sendOpenApiE
 
 const router = Router();
 
-router.get('/', (_req, res) => {
+export function openApiSpecification(_req: express.Request, res: express.Response): void {
   res.json(getOpenApiDocument(getOpenApiPath()));
-});
+}
+
+router.get(['/', '/openapi.json'], openApiSpecification);
 
 router.get('/health', (_req, res) => {
   res.json({ ok: true });

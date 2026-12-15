@@ -16,7 +16,7 @@ import attachmentRoutes from './routes/attachments.js';
 import settingsRoutes from './routes/settings.js';
 import exportRoutes from './routes/export.js';
 import backupRoutes from './routes/backup.js';
-import openApiRoutes, { openApiNotFound } from './routes/openApi.js';
+import openApiRoutes, { openApiNotFound, openApiSpecification } from './routes/openApi.js';
 import openApiSettingsRoutes from './routes/openApiSettings.js';
 import { openApiRoute } from './utils/openApiCredentials.js';
 import { authMiddleware, renewedTokenHeader } from './middleware/auth.js';
@@ -35,6 +35,7 @@ const app = express();
 app.use(cors({ exposedHeaders: [renewedTokenHeader] }));
 const mainRouter = express.Router();
 
+mainRouter.get('/openapi.json', openApiSpecification);
 mainRouter.use(openApiRoute, openApiRoutes);
 mainRouter.use('/open-api', openApiNotFound);
 

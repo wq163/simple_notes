@@ -198,7 +198,7 @@ simple_notes/
 
 ## 开放 API
 
-在「设置 → 开放 API」中生成 token。将设置页的接入地址提供给 agent，它可以直接 GET 该地址读取 OpenAPI 3.1 规格。默认接入路径为 `/open-api/v1`，应用部署在子路径时，接入地址会包含该子路径。
+在「设置 → 开放 API」中生成 token，并将接入地址提供给 agent。默认接入路径为 `/open-api/v1`。如果 agent 需要单独填写 OpenAPI 3.1 规格地址，可使用 `/openapi.json` 或 `/open-api/v1/openapi.json`。这两个地址和接入地址本身返回相同的规格。应用部署在子路径时，所有地址都带上该子路径。
 
 将 token 配置到 agent 的密钥设置中，调用业务接口时通过 `Authorization: Bearer <token>` 传递。生成新 token 或撤销 token 后，原 token 立即失效。
 
