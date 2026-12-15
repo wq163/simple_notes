@@ -743,11 +743,12 @@ watch(
 }
 
 .sidebar-nav {
-  --sidebar-trail-inset: 4px;
+  --sidebar-trail-inset: 2px;
   --sidebar-trail-size: 28px;
+  --sidebar-trail-height: 28px;
   flex: 1;
   min-height: 0;
-  padding: 12px 10px;
+  padding: 12px 8px;
   overflow-y: auto;
 }
 
@@ -755,7 +756,7 @@ watch(
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 12px;
+  padding: 8px;
   border-radius: var(--radius-sm);
   color: var(--color-text-sidebar);
   font-size: var(--font-size-sm);
@@ -798,7 +799,7 @@ watch(
 
 .notebooks-divider {
   margin: 14px 0 4px;
-  padding: 0 var(--sidebar-trail-inset) 0 12px;
+  padding: 0 var(--sidebar-trail-inset) 0 8px;
   min-height: 28px;
   display: flex;
   align-items: center;
@@ -840,7 +841,7 @@ watch(
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 6px 8px 12px;
+  padding: 8px 6px 8px 8px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -865,7 +866,7 @@ watch(
 .notebook-toggle {
   flex: 0 0 var(--sidebar-trail-size);
   width: var(--sidebar-trail-size);
-  height: var(--sidebar-trail-size);
+  height: var(--sidebar-trail-height);
   margin-right: var(--sidebar-trail-inset);
   padding: 0;
   border: 0;
@@ -894,7 +895,7 @@ watch(
 .nav-manage-icon {
   flex: 0 0 var(--sidebar-trail-size);
   width: var(--sidebar-trail-size);
-  height: var(--sidebar-trail-size);
+  height: var(--sidebar-trail-height);
   border: 0;
   padding: 0;
   border-radius: 6px;
@@ -934,7 +935,7 @@ watch(
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px var(--sidebar-trail-inset) 6px 39px;
+  padding: 6px var(--sidebar-trail-inset) 6px 35px;
   border-radius: var(--radius-sm);
   color: var(--color-text-sidebar);
   font-size: var(--font-size-xs);
@@ -994,7 +995,7 @@ watch(
 /* Sidebar Footer */
 .sidebar-footer {
   flex-shrink: 0;
-  padding: 10px 10px;
+  padding: 10px 6px 10px 8px;
   padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--color-border-light);
   display: flex;
@@ -1148,7 +1149,9 @@ watch(
 
 @media (max-width: 768px) {
   .sidebar-nav {
-    --sidebar-trail-size: 40px;
+    --sidebar-trail-inset: 0px;
+    --sidebar-trail-size: 36px;
+    --sidebar-trail-height: 44px;
   }
 
   .nav-item,
@@ -1158,11 +1161,11 @@ watch(
   }
 
   .notebooks-divider {
-    min-height: 40px;
+    min-height: 44px;
   }
 
   .sidebar-footer {
-    padding-inline: 12px;
+    padding-inline: 8px 4px;
   }
 
   .content-area {
@@ -1227,4 +1230,3 @@ watch(
     display: none !important;
   }
 }
-</style>
