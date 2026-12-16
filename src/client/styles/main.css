@@ -671,100 +671,100 @@ a {
 /* ===========================
    Minimal Style Structural Refinements
    =========================== */
-[data-style="minimal"] .card {
+:root[data-style="minimal"] .card {
   border-color: transparent;
   border-radius: 12px;
 }
 
-[data-style="minimal"] .page-title {
+:root[data-style="minimal"] .page-title {
   font-weight: 700;
   letter-spacing: -0.025em;
 }
 
-[data-style="minimal"] .card .form-input {
+:root[data-style="minimal"] .card .form-input {
   background: #ffffff;
   border-color: rgba(17, 17, 20, 0.09);
 }
 
-[data-style="minimal"] .card .form-input:focus {
+:root[data-style="minimal"] .card .form-input:focus {
   background: #ffffff;
   border-color: var(--color-accent);
 }
 
-[data-style="minimal"] .card .btn-secondary {
+:root[data-style="minimal"] .card .btn-secondary {
   background: #ffffff;
   border-color: rgba(17, 17, 20, 0.09);
 }
 
-[data-style="minimal"] .card .btn-secondary:hover:not(:disabled) {
+:root[data-style="minimal"] .card .btn-secondary:hover:not(:disabled) {
   background: #fafafa;
   border-color: rgba(17, 17, 20, 0.16);
 }
 
-[data-style="minimal"] .notebook-header {
+:root[data-style="minimal"] .manage-view .notebook-header {
   background: transparent;
   border-bottom-color: var(--color-card-divider);
 }
 
-[data-style="minimal"] .category-row {
+:root[data-style="minimal"] .manage-view .category-row {
   border-bottom-color: var(--color-card-divider);
 }
 
-[data-style="minimal"] .tag-card:hover {
+:root[data-style="minimal"] .manage-view .tag-card:hover {
   border-color: transparent;
   background: var(--color-bg-hover);
 }
 
-[data-style="minimal"] .display-panel .panel-segmented {
+:root[data-style="minimal"] .display-panel .panel-segmented {
   background: #f2f2f5;
   border-color: transparent;
 }
 
-[data-style="minimal"][data-theme="dark"] .btn-secondary {
+:root[data-style="minimal"][data-theme="dark"] .btn-secondary {
   background: #1c1c21;
   border-color: var(--color-border);
 }
 
-[data-style="minimal"][data-theme="dark"] .btn-secondary:hover:not(:disabled) {
+:root[data-style="minimal"][data-theme="dark"] .btn-secondary:hover:not(:disabled) {
   background: var(--color-bg-hover);
 }
 
-[data-style="minimal"][data-theme="dark"] .card .form-input {
+:root[data-style="minimal"][data-theme="dark"] .card .form-input {
   background: #121216;
   border-color: var(--color-border);
 }
 
-[data-style="minimal"][data-theme="dark"] .card .form-input:focus {
+:root[data-style="minimal"][data-theme="dark"] .card .form-input:focus {
   background: #15151a;
   border-color: var(--color-accent);
 }
 
-[data-style="minimal"][data-theme="dark"] .card .btn-secondary {
+:root[data-style="minimal"][data-theme="dark"] .card .btn-secondary {
   background: #26262e;
   border-color: #34343e;
 }
 
-[data-style="minimal"][data-theme="dark"] .card .btn-secondary:hover:not(:disabled) {
+:root[data-style="minimal"][data-theme="dark"] .card .btn-secondary:hover:not(:disabled) {
   background: #30303a;
   border-color: #42424f;
 }
 
-[data-style="minimal"][data-theme="dark"] .form-input:focus {
+:root[data-style="minimal"][data-theme="dark"] .form-input:focus {
   background: #16161b;
 }
 
-[data-style="minimal"][data-theme="dark"] .modal-content,
-[data-style="minimal"][data-theme="dark"] .toast,
-[data-style="minimal"][data-theme="dark"] .display-panel {
+:root[data-style="minimal"][data-theme="dark"] .modal-content,
+:root[data-style="minimal"][data-theme="dark"] .toast,
+:root[data-style="minimal"][data-theme="dark"] .display-panel {
   background: #1a1a1f;
 }
 
-[data-style="minimal"][data-theme="dark"] .display-panel .panel-segmented {
+:root[data-style="minimal"][data-theme="dark"] .display-panel .panel-segmented {
   background: #111114;
   border-color: transparent;
 }
 
-[data-style="minimal"][data-theme="dark"] .display-panel .panel-seg-btn.active {
+:root[data-style="minimal"][data-theme="dark"] .display-panel .panel-seg-btn.active {
   background: #2b2b34;
 }
 
