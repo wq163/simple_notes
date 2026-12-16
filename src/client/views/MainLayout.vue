@@ -158,7 +158,7 @@
           <button class="btn btn-ghost btn-icon topbar-search-btn mobile-only" @click="toggleMobileSearch()" aria-label="搜索笔记" :aria-expanded="mobileSearchOpen">
             <Search :size="19" :stroke-width="1.75" aria-hidden="true" />
           </button>
-          <NoteListStyleMenu v-if="isNotesWorkspace" />
+          <NoteListStyleMenu :show-list-style="isNotesWorkspace" />
           <router-link :to="newNoteTarget" class="btn btn-primary btn-sm desktop-only topbar-new-btn">
             <Plus :size="16" :stroke-width="2" aria-hidden="true" />
             新建笔记
