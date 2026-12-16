@@ -166,7 +166,7 @@
       @keydown.right.prevent="resizeListBy(16)"
     ></div>
 
-    <!-- Right Pane: Editor -->
+    <!-- Right Pane: Editor or Desktop Dashboard -->
     <div class="editor-pane" :class="{ 'mobile-hidden': !isEditorOpen, 'mobile-editing': isEditorOpen }">
       <NoteEditorView
         v-if="isEditorOpen"
@@ -175,20 +175,20 @@
         :restoring="restoring"
         @restore="restoreNote"
       />
-      <div v-else class="empty-editor-state">
+      <div v-else-if="isTrash" class="empty-editor-state">
         <div class="empty-editor-badge" aria-hidden="true">
           <NotebookPen :size="28" :stroke-width="1.5" />
         </div>
-        <h2 class="empty-editor-title">{{ isTrash ? '查看回收站笔记' : '准备开始记录' }}</h2>
-        <p class="empty-editor-desc">
-          {{ isTrash ? '选择一条笔记查看正文。' : '从左侧选择一条笔记继续编辑，或者新建一篇空白笔记。' }}
-        </p>
-        <router-link v-if="!isTrash" :to="newNoteTarget" class="btn btn-primary empty-editor-btn">
-          <Plus :size="16" :stroke-width="2" aria-hidden="true" />
-          新建笔记
-        </router-link>
-        <p v-if="!isTrash" class="empty-editor-hint">编辑时按 <kbd>Ctrl</kbd> + <kbd>S</kbd> 可立即保存</p>
+        <h2 class="empty-editor-title">查看回收站笔记</h2>
+        <p class="empty-editor-desc">选择一条笔记查看正文。</p>
       </div>
+      <WorkspaceDashboard
+        v-else
+        :notes="notesStore.notes"
+        :scope-label="pageTitle"
+        :new-note-target="newNoteTarget"
+        @open-note="openNote"
+      />
     </div>
   </div>
 </template>
@@ -201,6 +201,7 @@ import { useNotesStore, type NoteListItem } from '@/stores/notes';
 import { useSettingsStore } from '@/stores/settings';
 import type { ConfirmFn } from '@/composables/useConfirm';
 import NoteEditorView from '@/views/NoteEditorView.vue';
+import WorkspaceDashboard from '@/components/WorkspaceDashboard.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -555,27 +556,6 @@ watch(isEditorOpen, (open, wasOpen) => {
   margin-bottom: var(--spacing-lg);
 }
 
-.empty-editor-btn {
-  margin-bottom: var(--spacing-md);
-}
-
-.empty-editor-hint {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
-.empty-editor-hint kbd {
-  display: inline-block;
-  padding: 1px 6px;
-  margin: 0 2px;
-  border-radius: 5px;
-  border: 1px solid var(--color-border);
-  background: var(--color-bg-primary);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--color-text-secondary);
-}
-
 /* Skeleton Loader */
 .notes-skeleton {
   display: flex;
@@ -655,7 +635,7 @@ watch(isEditorOpen, (open, wasOpen) => {
 }
 
 .note-card.selected {
-  border-color: var(--color-accent);
+  border-color: var(--color-card-selected-border);
   background: var(--color-accent-light);
 }
 
