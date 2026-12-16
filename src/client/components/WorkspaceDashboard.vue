@@ -604,4 +604,39 @@ const activeTags = computed(() =>
   font-size: 11px;
   color: var(--color-text-secondary);
 }
+
+/* Minimal style: borderless soft gray blocks + crisp typographic contrast */
+:global([data-style="minimal"]) .dashboard-section-title,
+:global([data-style="minimal"]) .pinned-card-title {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+:global([data-style="minimal"]) .pinned-card,
+:global([data-style="minimal"]) .entry-card,
+:global([data-style="minimal"]) .dashboard-empty-card {
+  border-color: transparent;
+  border-radius: 12px;
+}
+
+:global([data-style="minimal"]) .pinned-card:hover {
+  border-color: transparent;
+  background: var(--color-bg-hover);
+}
+
+:global([data-style="minimal"]) .recent-row-title {
+  font-weight: 600;
+}
+
+:global([data-style="minimal"]) .recent-row:hover {
+  background: var(--color-surface-subtle);
+}
+
+:global([data-style="minimal"]) .recent-row-category {
+  background: rgba(17, 17, 20, 0.05);
+}
+
+:global([data-style="minimal"][data-theme="dark"]) .recent-row-category {
+  background: rgba(255, 255, 255, 0.07);
+}
 </style>

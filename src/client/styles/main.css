@@ -38,6 +38,10 @@
 
   --color-border: #dbe3e0;
   --color-border-light: #e7edea;
+  --color-card-divider: var(--color-border-light);
+  --color-control-track: var(--color-bg-input);
+  --color-control-active: var(--color-bg-secondary);
+  --color-card-selected-bg: var(--color-accent-light);
   --color-card-selected-border: var(--color-accent);
 
   --color-shadow: rgba(15, 28, 30, 0.07);
@@ -118,6 +122,10 @@
 
   --color-border: #313d42;
   --color-border-light: #263136;
+  --color-card-divider: var(--color-border-light);
+  --color-control-track: var(--color-bg-input);
+  --color-control-active: var(--color-bg-secondary);
+  --color-card-selected-bg: var(--color-accent-light);
   --color-card-selected-border: var(--color-accent);
 
   --color-shadow: rgba(0, 0, 0, 0.32);
@@ -126,26 +134,26 @@
   --color-pin: #74c2c4;
 }
 
-/* Minimal style - Light (Monochrome Ink & Modular Minimal) */
+/* Minimal style - Light (Pure White Canvas + Borderless Soft Gray Modules) */
 [data-style="minimal"] {
-  --color-bg-primary: #fafafa;
+  --color-bg-primary: #ffffff;
   --color-bg-secondary: #ffffff;
-  --color-bg-sidebar: #fbfbfc;
-  --color-bg-card: #ffffff;
-  --color-bg-hover: #f3f4f6;
-  --color-bg-input: #f4f4f5;
+  --color-bg-sidebar: #fafafa;
+  --color-bg-card: #f5f5f7;
+  --color-bg-hover: #ececf0;
+  --color-bg-input: #f2f2f5;
   --color-bg-modal: rgba(15, 15, 18, 0.42);
-  --color-surface-subtle: #f6f6f7;
+  --color-surface-subtle: #f5f5f7;
 
-  --color-text-primary: #18181b;
+  --color-text-primary: #111114;
   --color-text-secondary: #52525b;
-  --color-text-muted: #8a8a93;
+  --color-text-muted: #8e8e98;
   --color-text-sidebar: #52525b;
-  --color-text-sidebar-active: #18181b;
+  --color-text-sidebar-active: #111114;
 
   --color-accent: #18181b;
   --color-accent-hover: #2e2e34;
-  --color-accent-light: #f1f1f3;
+  --color-accent-light: #ebebf0;
   --color-on-accent: #ffffff;
   --color-accent-gradient: linear-gradient(135deg, #18181b, #2e2e34);
 
@@ -158,25 +166,29 @@
   --color-danger-subtle: #fef2f2;
 
   --color-border: #e4e4e7;
-  --color-border-light: #efeff1;
-  --color-card-selected-border: #d4d4d8;
+  --color-border-light: #ededf0;
+  --color-card-divider: rgba(17, 17, 20, 0.06);
+  --color-control-track: #e8e8ee;
+  --color-control-active: #ffffff;
+  --color-card-selected-bg: #ffffff;
+  --color-card-selected-border: #18181b;
 
-  --color-shadow: rgba(9, 9, 11, 0.05);
-  --color-shadow-lg: rgba(9, 9, 11, 0.12);
+  --color-shadow: rgba(9, 9, 11, 0.06);
+  --color-shadow-lg: rgba(9, 9, 11, 0.14);
 
   --color-pin: #18181b;
 }
 
-/* Minimal style - Dark (Charcoal Monochrome) */
+/* Minimal style - Dark (Seamless Charcoal Canvas + Borderless Modules) */
 [data-style="minimal"][data-theme="dark"] {
   color-scheme: dark;
 
   --color-bg-primary: #111113;
-  --color-bg-secondary: #161619;
-  --color-bg-sidebar: #131316;
-  --color-bg-card: #1a1a1e;
-  --color-bg-hover: #232329;
-  --color-bg-input: #1e1e23;
+  --color-bg-secondary: #111113;
+  --color-bg-sidebar: #141417;
+  --color-bg-card: #1c1c21;
+  --color-bg-hover: #25252c;
+  --color-bg-input: #1e1e24;
   --color-bg-modal: rgba(0, 0, 0, 0.72);
   --color-surface-subtle: #1c1c21;
 
@@ -200,9 +212,13 @@
   --color-danger-hover: #fca5a5;
   --color-danger-subtle: rgba(248, 113, 113, 0.14);
 
-  --color-border: #2c2c33;
-  --color-border-light: #222228;
-  --color-card-selected-border: #3f3f46;
+  --color-border: #2c2c34;
+  --color-border-light: #212127;
+  --color-card-divider: rgba(255, 255, 255, 0.07);
+  --color-control-track: #121216;
+  --color-control-active: #2b2b34;
+  --color-card-selected-bg: #23232a;
+  --color-card-selected-border: rgba(244, 244, 245, 0.55);
 
   --color-shadow: rgba(0, 0, 0, 0.36);
   --color-shadow-lg: rgba(0, 0, 0, 0.6);
@@ -650,6 +666,106 @@ a {
 
 .has-topbar-title .page-header .page-subtitle {
   margin-top: 0;
+}
+
+/* ===========================
+   Minimal Style Structural Refinements
+   =========================== */
+:root[data-style="minimal"] .card {
+  border-color: transparent;
+  border-radius: 12px;
+}
+
+:root[data-style="minimal"] .page-title {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+:root[data-style="minimal"] .card .form-input {
+  background: #ffffff;
+  border-color: rgba(17, 17, 20, 0.09);
+}
+
+:root[data-style="minimal"] .card .form-input:focus {
+  background: #ffffff;
+  border-color: var(--color-accent);
+}
+
+:root[data-style="minimal"] .card .btn-secondary {
+  background: #ffffff;
+  border-color: rgba(17, 17, 20, 0.09);
+}
+
+:root[data-style="minimal"] .card .btn-secondary:hover:not(:disabled) {
+  background: #fafafa;
+  border-color: rgba(17, 17, 20, 0.16);
+}
+
+:root[data-style="minimal"] .manage-view .notebook-header {
+  background: transparent;
+  border-bottom-color: var(--color-card-divider);
+}
+
+:root[data-style="minimal"] .manage-view .category-row {
+  border-bottom-color: var(--color-card-divider);
+}
+
+:root[data-style="minimal"] .manage-view .tag-card:hover {
+  border-color: transparent;
+  background: var(--color-bg-hover);
+}
+
+:root[data-style="minimal"] .display-panel .panel-segmented {
+  background: #f2f2f5;
+  border-color: transparent;
+}
+
+:root[data-style="minimal"][data-theme="dark"] .btn-secondary {
+  background: #1c1c21;
+  border-color: var(--color-border);
+}
+
+:root[data-style="minimal"][data-theme="dark"] .btn-secondary:hover:not(:disabled) {
+  background: var(--color-bg-hover);
+}
+
+:root[data-style="minimal"][data-theme="dark"] .card .form-input {
+  background: #121216;
+  border-color: var(--color-border);
+}
+
+:root[data-style="minimal"][data-theme="dark"] .card .form-input:focus {
+  background: #15151a;
+  border-color: var(--color-accent);
+}
+
+:root[data-style="minimal"][data-theme="dark"] .card .btn-secondary {
+  background: #26262e;
+  border-color: #34343e;
+}
+
+:root[data-style="minimal"][data-theme="dark"] .card .btn-secondary:hover:not(:disabled) {
+  background: #30303a;
+  border-color: #42424f;
+}
+
+:root[data-style="minimal"][data-theme="dark"] .form-input:focus {
+  background: #16161b;
+}
+
+:root[data-style="minimal"][data-theme="dark"] .modal-content,
+:root[data-style="minimal"][data-theme="dark"] .toast,
+:root[data-style="minimal"][data-theme="dark"] .display-panel {
+  background: #1a1a1f;
+}
+
+:root[data-style="minimal"][data-theme="dark"] .display-panel .panel-segmented {
+  background: #111114;
+  border-color: transparent;
+}
+
+:root[data-style="minimal"][data-theme="dark"] .display-panel .panel-seg-btn.active {
+  background: #2b2b34;
 }
 
 /* ===========================

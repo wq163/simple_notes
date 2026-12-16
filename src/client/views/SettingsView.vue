@@ -44,7 +44,7 @@
         <div class="setting-item">
           <div class="setting-label">
             <span class="setting-name">界面风格</span>
-            <span class="setting-desc">高对比极简黑白风格，或切回经典青绿风格（仅本设备生效）</span>
+            <span class="setting-desc">纯白画布与无描边灰块极简风格，或切回经典青绿风格（仅本设备生效）</span>
           </div>
           <div class="segmented-control">
             <button
@@ -418,7 +418,7 @@ async function runBackup() {
   color: var(--color-text-primary);
   margin-bottom: 0;
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--color-border-light);
+  border-bottom: 1px solid var(--color-card-divider);
 }
 
 .setting-item {
@@ -434,7 +434,7 @@ async function runBackup() {
 }
 
 .setting-item + .setting-item {
-  border-top: 1px solid var(--color-border-light);
+  border-top: 1px solid var(--color-card-divider);
 }
 
 .setting-label {
@@ -464,7 +464,7 @@ async function runBackup() {
 
 .segmented-control {
   display: inline-flex;
-  background: var(--color-bg-input);
+  background: var(--color-control-track);
   border: 1px solid var(--color-border-light);
   border-radius: var(--radius-sm);
   padding: 3px;
@@ -492,7 +492,7 @@ async function runBackup() {
 }
 
 .segmented-btn.active {
-  background: var(--color-bg-secondary);
+  background: var(--color-control-active);
   color: var(--color-text-primary);
   box-shadow: 0 1px 3px var(--color-shadow);
 }
@@ -501,7 +501,7 @@ async function runBackup() {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  background: var(--color-bg-input);
+  background: var(--color-control-track);
   border: 1px solid var(--color-border-light);
   border-radius: var(--radius-sm);
   padding: 3px;
@@ -525,7 +525,7 @@ async function runBackup() {
 }
 
 .stepper-btn:hover:not(:disabled) {
-  background: var(--color-bg-secondary);
+  background: var(--color-control-active);
   color: var(--color-text-primary);
   box-shadow: 0 1px 3px var(--color-shadow);
 }
@@ -547,6 +547,20 @@ async function runBackup() {
   font-weight: 600;
   color: var(--color-text-primary);
   user-select: none;
+}
+
+:global([data-style="minimal"]) .settings-section-title {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+:global([data-style="minimal"]) .setting-name {
+  font-weight: 600;
+}
+
+:global([data-style="minimal"]) .segmented-control,
+:global([data-style="minimal"]) .font-size-stepper {
+  border-color: transparent;
 }
 
 .s3-modal {
