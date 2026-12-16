@@ -43,6 +43,35 @@
 
         <div class="setting-item">
           <div class="setting-label">
+            <span class="setting-name">界面风格</span>
+            <span class="setting-desc">高对比极简黑白风格，或切回经典青绿风格（仅本设备生效）</span>
+          </div>
+          <div class="segmented-control">
+            <button
+              type="button"
+              class="segmented-btn"
+              :class="{ active: settingsStore.uiStyle === 'minimal' }"
+              :aria-pressed="settingsStore.uiStyle === 'minimal'"
+              @click="settingsStore.setUiStyle('minimal')"
+            >
+              <LayoutGrid :size="15" :stroke-width="1.75" aria-hidden="true" />
+              极简
+            </button>
+            <button
+              type="button"
+              class="segmented-btn"
+              :class="{ active: settingsStore.uiStyle === 'classic' }"
+              :aria-pressed="settingsStore.uiStyle === 'classic'"
+              @click="settingsStore.setUiStyle('classic')"
+            >
+              <Palette :size="15" :stroke-width="1.75" aria-hidden="true" />
+              经典
+            </button>
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label">
             <span class="setting-name">笔记列表样式</span>
             <span class="setting-desc">工作区左侧列表展示风格</span>
           </div>
@@ -201,7 +230,7 @@
 
 <script setup lang="ts">
 import { ref, inject } from 'vue';
-import { CloudUpload, Download, LayoutList, Link2, List, Minus, Moon, Plus, Settings, Sun, X } from '@lucide/vue';
+import { CloudUpload, Download, LayoutGrid, LayoutList, Link2, List, Minus, Moon, Palette, Plus, Settings, Sun, X } from '@lucide/vue';
 import { useSettingsStore } from '@/stores/settings';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/api';

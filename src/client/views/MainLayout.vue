@@ -135,7 +135,7 @@
           <Menu :size="19" :stroke-width="1.75" aria-hidden="true" />
         </button>
 
-        <span class="topbar-title" :class="{ 'mobile-only': sidebarOpen && !sidebarDrawer }" :title="workspaceTitle">
+        <span class="topbar-title" :class="{ 'mobile-only': !hasTopbarTitle }" :title="workspaceTitle">
           {{ workspaceTitle }}
         </span>
 
@@ -158,7 +158,7 @@
           <button class="btn btn-ghost btn-icon topbar-search-btn mobile-only" @click="toggleMobileSearch()" aria-label="搜索笔记" :aria-expanded="mobileSearchOpen">
             <Search :size="19" :stroke-width="1.75" aria-hidden="true" />
           </button>
-          <NoteListStyleMenu v-if="isNotesWorkspace" />
+          <NoteListStyleMenu :show-list-style="isNotesWorkspace" />
           <router-link :to="newNoteTarget" class="btn btn-primary btn-sm desktop-only topbar-new-btn">
             <Plus :size="16" :stroke-width="2" aria-hidden="true" />
             新建笔记
@@ -191,6 +191,7 @@
         'editing-mode': isMobileEditing,
         'workspace-content': isNotesWorkspace,
         'flat-list-layout': isNotesWorkspace && settingsStore.noteListStyle === 'flat',
+        'has-topbar-title': hasTopbarTitle,
       }">
         <router-view v-if="!restoringSidebarSelection" />
       </div>
@@ -270,6 +271,7 @@ const showToast = inject<(msg: string, type: string) => void>('showToast')!;
 const sidebarMedia = window.matchMedia('(max-width: 1040px)');
 const sidebarDrawer = ref(sidebarMedia.matches);
 const sidebarOpen = ref(!sidebarDrawer.value);
+const hasTopbarTitle = computed(() => sidebarDrawer.value || !sidebarOpen.value);
 const showTags = ref(true);
 const searchQuery = ref('');
 const mobileSearchOpen = ref(false);

@@ -8,19 +8,27 @@ interface SettingsState {
 }
 
 export type NoteListStyle = 'cards' | 'flat';
+export type UiStyle = 'classic' | 'minimal';
 
 export const useSettingsStore = defineStore('settings', {
-  state: (): SettingsState & { noteListStyle: NoteListStyle } => ({
+  state: (): SettingsState & { noteListStyle: NoteListStyle; uiStyle: UiStyle } => ({
     theme: (localStorage.getItem('theme') as 'light' | 'dark') || 'light',
     fontSize: parseInt(localStorage.getItem('fontSize') || '16', 10),
     defaultEditorMode: (localStorage.getItem('defaultEditorMode') as 'edit' | 'preview') || 'edit',
     noteListStyle: localStorage.getItem('noteListStyle') === 'flat' ? 'flat' : 'cards',
+    uiStyle: localStorage.getItem('uiStyle') === 'classic' ? 'classic' : 'minimal',
   }),
 
   actions: {
     setNoteListStyle(style: NoteListStyle) {
       this.noteListStyle = style;
       localStorage.setItem('noteListStyle', style);
+    },
+
+    setUiStyle(style: UiStyle) {
+      this.uiStyle = style;
+      localStorage.setItem('uiStyle', style);
+      this.applyTheme();
     },
 
     async fetchSettings() {
@@ -55,6 +63,7 @@ export const useSettingsStore = defineStore('settings', {
 
     applyTheme() {
       document.documentElement.setAttribute('data-theme', this.theme);
+      document.documentElement.setAttribute('data-style', this.uiStyle);
       document.documentElement.style.setProperty('--font-size-base', `${this.fontSize}px`);
     },
   },
