@@ -626,7 +626,7 @@ watch(isEditorOpen, (open, wasOpen) => {
   border-radius: var(--radius-sm);
   background: var(--color-bg-card);
   box-shadow: none;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .note-card:hover {
@@ -636,7 +636,7 @@ watch(isEditorOpen, (open, wasOpen) => {
 
 .note-card.selected {
   border-color: var(--color-card-selected-border);
-  background: var(--color-accent-light);
+  background: var(--color-card-selected-bg);
 }
 
 .note-card-open {
@@ -829,6 +829,70 @@ watch(isEditorOpen, (open, wasOpen) => {
   color: var(--color-danger);
 }
 
+/* Minimal style: pure white/charcoal canvas + borderless soft gray cards + crisp contrast */
+:global([data-style="minimal"]) .notes-skeleton:not(.flat-list) .skeleton-card {
+  border-color: transparent;
+  border-radius: 12px;
+}
+
+:global([data-style="minimal"]) .notes-grid:not(.flat-list) .note-card {
+  border-color: transparent;
+  border-radius: 12px;
+  background: var(--color-bg-card);
+}
+
+:global([data-style="minimal"]) .notes-grid:not(.flat-list) .note-card.pinned {
+  box-shadow: none;
+}
+
+:global([data-style="minimal"]) .notes-grid:not(.flat-list) .note-card:hover:not(.selected) {
+  border-color: transparent;
+  background: var(--color-bg-hover);
+}
+
+:global([data-style="minimal"]) .notes-grid:not(.flat-list) .note-card.selected {
+  background: var(--color-card-selected-bg);
+  border-color: var(--color-card-selected-border);
+  box-shadow: 0 2px 8px var(--color-shadow);
+}
+
+:global([data-style="minimal"]) .note-title {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+:global([data-style="minimal"]) .note-tag-chip {
+  border-color: transparent;
+  background: rgba(17, 17, 20, 0.05);
+}
+
+:global([data-style="minimal"][data-theme="dark"]) .note-tag-chip {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+:global([data-style="minimal"]) .notes-list-pane.flat-list-pane,
+:global([data-style="minimal"]) .notes-grid.flat-list,
+:global([data-style="minimal"]) .notes-skeleton.flat-list {
+  background: var(--color-bg-primary);
+}
+
+:global([data-style="minimal"]) .notes-skeleton.flat-list .skeleton-card {
+  background: transparent;
+}
+
+:global([data-style="minimal"]) .notes-grid.flat-list .section-label {
+  background: var(--color-bg-primary);
+}
+
+:global([data-style="minimal"]) .flat-list .note-card:hover {
+  background: var(--color-surface-subtle);
+}
+
+:global([data-style="minimal"]) .flat-list .note-card.selected {
+  background: var(--color-surface-subtle);
+  box-shadow: inset 2.5px 0 0 var(--color-accent);
+}
+
 @media (max-width: 768px) {
   .workspace-view {
     display: flex;
@@ -851,6 +915,10 @@ watch(isEditorOpen, (open, wasOpen) => {
     padding: 0;
     padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
     background: var(--color-bg-card);
+  }
+
+  :global([data-style="minimal"]) .notes-list-pane.flat-list-pane {
+    background: var(--color-bg-primary);
   }
 
   .flat-list-pane .trash-list-actions {
@@ -952,6 +1020,10 @@ watch(isEditorOpen, (open, wasOpen) => {
     background: var(--color-bg-card);
   }
 
+  :global([data-style="minimal"]) .notes-list-pane.flat-list-pane {
+    background: var(--color-bg-primary);
+  }
+
   .flat-list-pane .trash-list-actions {
     padding: 10px 12px 6px;
   }
@@ -1021,7 +1093,7 @@ watch(isEditorOpen, (open, wasOpen) => {
   }
 
   .note-card.selected .note-actions.desktop-only {
-    background: var(--color-accent-light);
+    background: var(--color-card-selected-bg);
   }
 
   .flat-list .note-card:hover .note-actions.desktop-only {
@@ -1030,6 +1102,19 @@ watch(isEditorOpen, (open, wasOpen) => {
 
   .flat-list .note-card.selected .note-actions.desktop-only {
     background: var(--color-accent-light);
+  }
+
+  :global([data-style="minimal"]) .notes-grid:not(.flat-list) .note-card:hover:not(.selected) .note-actions.desktop-only {
+    background: var(--color-bg-hover);
+  }
+
+  :global([data-style="minimal"]) .notes-grid:not(.flat-list) .note-card.selected .note-actions.desktop-only {
+    background: var(--color-card-selected-bg);
+  }
+
+  :global([data-style="minimal"]) .flat-list .note-card:hover .note-actions.desktop-only,
+  :global([data-style="minimal"]) .flat-list .note-card.selected .note-actions.desktop-only {
+    background: var(--color-surface-subtle);
   }
 
   .note-actions.desktop-only .btn,
